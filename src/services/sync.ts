@@ -1,32 +1,18 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { supabase } from '../lib/supabase';
 import { daysAgo, ymd } from './dates';
-import { supabase } from './supabase';
 
 type AnyRecord = Record<string, unknown>;
 
-let pending: Promise<string | null> | null = null;
-
-async function resolveUserId(): Promise<string | null> {
+// Hanya membaca sesi login yang ada. Tidak lagi membuat akun anonim diam-diam.
+async function getUserId(): Promise<string | null> {
   try {
     const { data } = await supabase.auth.getSession();
-    if (data.session) return data.session.user.id;
-    const { data: d, error } = await supabase.auth.signInAnonymously();
-    if (error) return null;
-    return d.user?.id ?? null;
+    return data.session?.user.id ?? null;
   } catch {
     return null;
   }
-}
-
-// Panggilan bersamaan berbagi satu proses login, supaya tidak terbentuk pengguna ganda
-function getUserId(): Promise<string | null> {
-  if (!pending) {
-    pending = resolveUserId().finally(() => {
-      pending = null;
-    });
-  }
-  return pending;
 }
 
 export async function pushLog(
@@ -126,6 +112,7 @@ export async function syncLogs(db: SQLiteDatabase): Promise<boolean> {
     const { data, error } = await supabase
       .from('prayer_logs')
       .select('prayer_name, prayer_date, is_completed, completed_at')
+      .eq('user_id', uid)
       .gte('prayer_date', since);
     if (error || !data) return false;
 

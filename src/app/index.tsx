@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
+  Linking,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -11,8 +14,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../context/AuthContext';
 
 import HeaderMasjid from '../components/HeaderMasjid';
+import { jadwalkanAdzan, siapkanAdzan } from '../services/adzanNotif';
 import { searchCity as cariKota, getUserLocation } from '../services/locationService';
 import {
   getPrayerTimes,
@@ -78,13 +83,14 @@ function hitungBerikutnya(times: PrayerTimes | null, now: Date) {
 
 
 export default function HomeScreen() {
+  const { session } = useAuth();
   const [city, setCity] = useState('Pekalongan');
   const [searchCity, setSearchCity] = useState('');
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(new Date());
-
+    const [koordinat, setKoordinat] = useState<{ lat: number; lon: number } | null>(null);
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(id);
@@ -94,25 +100,6 @@ export default function HomeScreen() {
     () => hitungBerikutnya(prayerTimes, now),
     [prayerTimes, now]
   );
-
-  async function loadPrayerTimes(cityName: string) {
-    try {
-      setLoading(true);
-      setError('');
-
-      const result = await getPrayerTimes(cityName, 'Indonesia');
-
-      setPrayerTimes(result);
-      setCity(cityName);
-      setSearchCity('');
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Gagal mengambil jadwal salat'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function handleSearch() {
     const keyword = searchCity.trim();
@@ -133,6 +120,8 @@ export default function HomeScreen() {
       );
       setPrayerTimes(result);
       setCity(kota.region ? `${kota.name}, ${kota.region}` : kota.name);
+
+            setKoordinat({ lat: kota.latitude, lon: kota.longitude });
       setSearchCity('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mencari lokasi');
@@ -153,6 +142,7 @@ export default function HomeScreen() {
       );
       setPrayerTimes(result);
             setCity(location.city);
+                  setKoordinat({ lat: location.latitude, lon: location.longitude });
       setSearchCity('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mendeteksi lokasi');
@@ -162,8 +152,42 @@ export default function HomeScreen() {
   }
 
   useEffect(() => {
-    loadPrayerTimes('Pekalongan');
+    let aktif = true;
+
+    getPrayerTimes('Pekalongan', 'Indonesia')
+      .then((result) => {
+        if (aktif) setPrayerTimes(result);
+      })
+      .catch((err: unknown) => {
+        if (aktif) {
+          setError(
+            err instanceof Error ? err.message : 'Gagal mengambil jadwal salat'
+          );
+        }
+      })
+      .finally(() => {
+        if (aktif) setLoading(false);
+      });
+
+    return () => {
+      aktif = false;
+    };
   }, []);
+
+    useEffect(() => {
+    if (!prayerTimes) return;
+    siapkanAdzan().then((ok) => {
+      if (ok) jadwalkanAdzan(prayerTimes, city);
+    });
+  }, [prayerTimes, city]);
+
+  const cariDiGoogleMaps = (kata: string) => {
+    const q = encodeURIComponent(kata);
+    const url = koordinat
+      ? `https://www.google.com/maps/search/${q}/@${koordinat.lat},${koordinat.lon},15z`
+      : `https://www.google.com/maps/search/?api=1&query=${q}`;
+    Linking.openURL(url).catch(() => setError('Google Maps tidak dapat dibuka.'));
+  };
 
   const tanggal = now.toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -211,6 +235,51 @@ export default function HomeScreen() {
           </View>
         </View>
 
+
+{/* PENAWARAN LOGIN */}
+{!session && (
+  <View style={styles.kartuLogin}>
+    <View style={styles.barisLogin}>
+      <View style={styles.ikonLogin}>
+        <Ionicons
+          name="person-circle-outline"
+          size={32}
+          color={WARNA.emasMuda}
+        />
+      </View>
+
+      <View style={{ flex: 1 }}>
+        <Text style={styles.judulLogin}>
+          Bergabung dengan Sholaty
+        </Text>
+        <Text style={styles.subLogin}>
+          Login untuk menikmati pengalaman Sholaty lebih lengkap.
+        </Text>
+      </View>
+    </View>
+
+    <TouchableOpacity
+      style={styles.tombolLogin}
+     onPress={() => router.push('/login')}
+      activeOpacity={0.85}
+    >
+      <Text style={styles.teksTombolLogin}>
+        Login / Daftar
+      </Text>
+      <Ionicons
+        name="arrow-forward"
+        size={18}
+        color={WARNA.hijauTua}
+      />
+    </TouchableOpacity>
+
+    <Text style={styles.catatanLogin}>
+      Belum ingin login? Tetap gunakan Sholaty seperti biasa.
+    </Text>
+  </View>
+)}
+
+
         {/* PENCARIAN LOKASI */}
         <View style={styles.kartuLokasi}>
           <Text style={styles.judulLokasi}>Lokasi Jadwal Salat</Text>
@@ -257,6 +326,63 @@ export default function HomeScreen() {
           {!!error && <Text style={styles.error}>{error}</Text>}
         </View>
 
+        {/* IBADAH DI SEKITAR ANDA */}
+        <View style={styles.judulBaris}>
+          <View style={styles.garisJudul} />
+          <Text style={styles.judul}>Ibadah di sekitar Anda</Text>
+          <View style={styles.garisJudul} />
+        </View>
+
+                <View style={styles.terdekatRow}>
+          <TouchableOpacity
+            style={styles.terdekatKartu}
+            onPress={() => cariDiGoogleMaps('masjid terdekat')}
+            activeOpacity={0.9}
+          >
+            <ImageBackground
+              source={require('../../assets/images/masjid.jpg')}
+              style={styles.terdekatFoto}
+            >
+              <View style={styles.terdekatOverlay} />
+            </ImageBackground>
+
+            <View style={styles.terdekatIsi}>
+              <View style={styles.terdekatIkon}>
+                <Ionicons name="business" size={24} color={WARNA.emasMuda} />
+              </View>
+              <Text style={styles.terdekatJudul}>{'Masjid\nterdekat'}</Text>
+              <View style={styles.terdekatFoot}>
+                <Text style={styles.terdekatSub}>Google Maps</Text>
+                <Ionicons name="arrow-forward-circle" size={24} color={WARNA.emas} />
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.terdekatKartu}
+            onPress={() => cariDiGoogleMaps('musholla terdekat')}
+            activeOpacity={0.9}
+          >
+            <ImageBackground
+                            source={require('../../assets/images/mushola.jpg')}
+              style={styles.terdekatFoto}
+            >
+              <View style={styles.terdekatOverlay} />
+            </ImageBackground>
+
+            <View style={styles.terdekatIsi}>
+              <View style={styles.terdekatIkon}>
+                <Ionicons name="moon" size={24} color={WARNA.emasMuda} />
+              </View>
+              <Text style={styles.terdekatJudul}>{'Musola\nterdekat'}</Text>
+              <View style={styles.terdekatFoot}>
+                <Text style={styles.terdekatSub}>Google Maps</Text>
+                <Ionicons name="arrow-forward-circle" size={24} color={WARNA.emas} />
+              </View>
+            </View>
+          </TouchableOpacity>
+        </View>
+          
         {/* DAFTAR JADWAL */}
         <View style={styles.judulBaris}>
           <View style={styles.garisJudul} />
@@ -504,6 +630,72 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
+  /* Ibadah di sekitar Anda */
+    /* Ibadah di sekitar Anda */
+  terdekatRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginHorizontal: 20,
+  },
+  terdekatKartu: {
+    flex: 1,
+    backgroundColor: WARNA.putih,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: WARNA.emasMuda,
+    overflow: 'hidden',
+    elevation: 3,
+  },
+  terdekatFoto: {
+    height: 110,
+    width: '100%',
+  },
+    terdekatOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(11,61,46,0.30)',
+  },
+  terdekatIsi: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  terdekatIkon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: WARNA.hijau,
+    borderWidth: 3,
+    borderColor: WARNA.putih,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -24,
+    marginBottom: 10,
+  },
+  terdekatJudul: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: WARNA.teks,
+    lineHeight: 21,
+  },
+  terdekatFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#EFE7D2',
+  },
+  terdekatSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: WARNA.teksLembut,
+  },
+
+
   /* Daftar */
   judulBaris: {
     flexDirection: 'row',
@@ -601,4 +793,62 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 13,
   },
+
+  /* Kartu Login */
+ kartuLogin: {
+  backgroundColor: WARNA.hijauTua,
+  marginHorizontal: 20,
+  marginTop: 12,
+  padding: 12,
+  borderRadius: 16,
+  borderWidth: 1,
+  borderColor: WARNA.emas,
+  elevation: 3,
+},
+barisLogin: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 9,
+},
+ikonLogin: {
+  width: 36,
+  height: 36,
+  borderRadius: 18,
+  backgroundColor: WARNA.hijau,
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+judulLogin: {
+  color: WARNA.putih,
+  fontSize: 13,
+  fontWeight: '800',
+},
+subLogin: {
+  color: '#BFD6CB',
+  fontSize: 10,
+  marginTop: 3,
+  lineHeight: 14,
+},
+tombolLogin: {
+  backgroundColor: WARNA.emasMuda,
+  paddingVertical: 8,
+  paddingHorizontal: 10,
+  borderRadius: 10,
+  marginTop: 10,
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 6,
+},
+teksTombolLogin: {
+  color: WARNA.hijauTua,
+  fontSize: 11,
+  fontWeight: '800',
+},
+catatanLogin: {
+  color: '#BFD6CB',
+  fontSize: 9,
+  textAlign: 'center',
+  marginTop: 7,
+},
 });

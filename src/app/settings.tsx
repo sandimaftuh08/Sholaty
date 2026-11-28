@@ -1,28 +1,32 @@
-import { useFocusEffect } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { C, MAX_WIDTH } from '@/constants/palette';
+import { useAuth } from '@/context/AuthContext';
 import {
-    CALC_METHODS,
-    DEFAULT_SETTINGS,
-    getSettings,
-    saveSettings,
-    type Settings,
+  CALC_METHODS,
+  DEFAULT_SETTINGS,
+  getSettings,
+  saveSettings,
+  type Settings,
 } from '@/services/settingsStore';
 import { loadJson, saveJson } from '@/services/storage';
 import { pullSettings, pushSettings } from '@/services/sync';
 
 type SyncState = 'idle' | 'syncing' | 'synced' | 'offline';
+type NamaIkon = keyof typeof Ionicons.glyphMap;
 
 const KEY_SYNCED = 'sholaty:settings_synced';
 
 const SYNC_INFO: Record<SyncState, { teks: string; warna: string }> = {
   idle: { teks: 'Siap', warna: C.muted },
   syncing: { teks: 'Menyinkron…', warna: C.gold },
-  synced: { teks: 'Tersinkron ✓', warna: C.green },
+  synced: { teks: 'Tersinkron', warna: C.green },
   offline: { teks: 'Belum tersinkron', warna: C.danger },
 };
 
@@ -31,13 +35,68 @@ function gabung(local: Settings, cloud: Record<string, unknown>): Settings {
   return { ...local, ...c, prayers: { ...local.prayers, ...(c.prayers ?? {}) } };
 }
 
+/* ---------- Komponen kecil ---------- */
+
+function Seksi({ judul, children }: { judul: string; children: React.ReactNode }) {
+  return (
+    <View style={s.seksi}>
+      <Text style={s.seksiJudul}>{judul}</Text>
+      <View style={s.grup}>{children}</View>
+    </View>
+  );
+}
+
+function Baris({
+  ikon,
+  judul,
+  ket,
+  nilai,
+  onPress,
+  terakhir,
+  kanan,
+}: {
+  ikon: NamaIkon;
+  judul: string;
+  ket?: string;
+  nilai?: string;
+  onPress?: () => void;
+  terakhir?: boolean;
+  kanan?: React.ReactNode;
+}) {
+  const isi = (
+    <View style={[s.baris, !terakhir && s.barisGaris]}>
+      <View style={s.ikonKotak}>
+        <Ionicons name={ikon} size={19} color={C.green} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={s.barisJudul}>{judul}</Text>
+        {!!ket && <Text style={s.barisKet}>{ket}</Text>}
+      </View>
+      {!!nilai && <Text style={s.barisNilai}>{nilai}</Text>}
+      {kanan}
+      {onPress && !kanan && <Ionicons name="chevron-forward" size={18} color={C.muted} />}
+    </View>
+  );
+
+  if (!onPress) return isi;
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+      {isi}
+    </Pressable>
+  );
+}
+
+/* ---------- Layar ---------- */
+
 export default function SettingsScreen() {
   const db = useSQLiteContext();
 
+  const { session, signOut } = useAuth();
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [sync, setSync] = useState<SyncState>('idle');
   const [info, setInfo] = useState('');
   const [stat, setStat] = useState({ sholat: 0, favorit: 0 });
+  const [bukaMetode, setBukaMetode] = useState(false);
 
   const loadStat = useCallback(async () => {
     const a = await db.getFirstAsync<{ n: number }>(
@@ -56,7 +115,6 @@ export default function SettingsScreen() {
         if (aktif) setSettings(local);
         loadStat();
 
-        // Pertama kali: ambil dari cloud jika ada, kalau belum ada kirim milik HP
         const sudah = await loadJson<boolean>(KEY_SYNCED, false);
         if (sudah) return;
 
@@ -82,10 +140,14 @@ export default function SettingsScreen() {
   );
 
   async function pilihMetode(id: number) {
-    if (id === settings.method) return;
+    if (id === settings.method) {
+      setBukaMetode(false);
+      return;
+    }
     const next: Settings = { ...settings, method: id };
     setSettings(next);
-    await saveSettings(next); // simpan di HP dulu
+    setBukaMetode(false);
+    await saveSettings(next);
 
     setSync('syncing');
     const ok = await pushSettings({ ...next });
@@ -120,8 +182,22 @@ export default function SettingsScreen() {
     setInfo('Pengaturan dari cloud sudah diterapkan.');
   }
 
+  function konfirmasiKeluar() {
+    Alert.alert('Keluar dari akun?', 'Pengaturan di HP tetap tersimpan.', [
+      { text: 'Batal', style: 'cancel' },
+      { text: 'Keluar', style: 'destructive', onPress: () => signOut() },
+    ]);
+  }
+
   const status = SYNC_INFO[sync];
   const metodeAktif = CALC_METHODS.find((m) => m.id === settings.method);
+  const namaMetode = metodeAktif ? metodeAktif.nama : `Metode ${settings.method}`;
+
+  const email = session?.user.email ?? '';
+  const nama: string =
+    session?.user.user_metadata?.nama ?? (email ? email.split('@')[0] : 'Pengguna');
+  const inisial = nama.trim().charAt(0).toUpperCase() || '?';
+  const versi = Constants.expoConfig?.version ?? '1.0.0';
 
   return (
     <SafeAreaView style={s.root} edges={['top']}>
@@ -130,107 +206,195 @@ export default function SettingsScreen() {
         <View style={s.header}>
           <Text style={s.arab}>الإعدادات</Text>
           <View style={s.ornamen}>
-            <View style={s.garis} />
+            <View style={s.garisEmas} />
             <Text style={s.bintang}>✦</Text>
-            <View style={s.garis} />
+            <View style={s.garisEmas} />
           </View>
           <Text style={s.title}>Pengaturan</Text>
-          <Text style={s.sub}>Sesuaikan Sholaty dengan kebutuhanmu</Text>
         </View>
 
         <View style={s.body}>
-          {/* RINGKASAN DATA */}
-          <View style={s.kartuLuar}>
-            <View style={s.ringkas}>
-              <View style={s.ringkasItem}>
-                <Text style={s.ringkasAngka}>{stat.sholat}</Text>
-                <Text style={s.ringkasLabel}>Sholat tercatat</Text>
-              </View>
-              <View style={s.ringkasGaris} />
-              <View style={s.ringkasItem}>
-                <Text style={s.ringkasAngka}>{stat.favorit}</Text>
-                <Text style={s.ringkasLabel}>Doa favorit</Text>
-              </View>
+          {/* KARTU PROFIL */}
+          <View style={s.profilLuar}>
+            <View style={s.profil}>
+              {session ? (
+                <>
+                  <View style={s.profilAtas}>
+                    <View style={s.avatar}>
+                      <Text style={s.avatarTeks}>{inisial}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.masukSebagai}>MASUK SEBAGAI</Text>
+                      <Text style={s.profilNama} numberOfLines={1}>
+                        {nama}
+                      </Text>
+                      <Text style={s.profilEmail} numberOfLines={1}>
+                        {email}
+                      </Text>
+                    </View>
+                    <View style={s.badgeAktif}>
+                      <Ionicons name="checkmark-circle" size={14} color={C.goldSoft} />
+                      <Text style={s.badgeAktifTeks}>Aktif</Text>
+                    </View>
+                  </View>
+
+                  <View style={s.ringkas}>
+                    <View style={s.ringkasItem}>
+                      <Text style={s.ringkasAngka}>{stat.sholat}</Text>
+                      <Text style={s.ringkasLabel}>Sholat tercatat</Text>
+                    </View>
+                    <View style={s.ringkasGaris} />
+                    <View style={s.ringkasItem}>
+                      <Text style={s.ringkasAngka}>{stat.favorit}</Text>
+                      <Text style={s.ringkasLabel}>Doa favorit</Text>
+                    </View>
+                  </View>
+                </>
+              ) : (
+                <View style={{ alignItems: 'center' }}>
+                  <View style={[s.avatar, { marginBottom: 10 }]}>
+                    <Ionicons name="person-outline" size={28} color={C.goldSoft} />
+                  </View>
+                  <Text style={s.profilNama}>Belum masuk</Text>
+                  <Text style={[s.profilEmail, { textAlign: 'center', marginTop: 4 }]}>
+                    Login untuk menyimpan pengaturan di cloud.
+                  </Text>
+                  <Pressable
+                    onPress={() => router.push('/login')}
+                    style={({ pressed }) => [s.tombolMasuk, pressed && { opacity: 0.85 }]}>
+                    <Text style={s.tombolMasukTeks}>Login / Daftar</Text>
+                    <Ionicons name="arrow-forward" size={16} color={C.deep} />
+                  </Pressable>
+                </View>
+              )}
             </View>
           </View>
 
-          {/* METODE */}
-          <View style={s.kartu}>
-            <Text style={s.judulKartu}>Metode perhitungan</Text>
-            <Text style={s.catatan}>
-              Terpilih: {metodeAktif ? metodeAktif.nama : `Metode ${settings.method}`}
-            </Text>
+          {/* AKUN */}
+          {session && (
+            <Seksi judul="AKUN">
+              <Baris ikon="person-outline" judul="Nama" nilai={nama} />
+              <Baris ikon="mail-outline" judul="Email" nilai={email} terakhir />
+            </Seksi>
+          )}
 
-            {CALC_METHODS.map((m) => {
-              const aktif = settings.method === m.id;
-              return (
-                <Pressable
-                  key={m.id}
-                  onPress={() => pilihMetode(m.id)}
-                  style={({ pressed }) => [
-                    s.metode,
-                    aktif && s.metodeAktif,
-                    pressed && { opacity: 0.85 },
+          {/* JADWAL SHOLAT */}
+          <Seksi judul="JADWAL SHOLAT">
+            <Baris
+              ikon="calculator-outline"
+              judul="Metode perhitungan"
+              ket={namaMetode}
+              onPress={() => setBukaMetode(!bukaMetode)}
+              terakhir={!bukaMetode}
+              kanan={
+                <Ionicons
+                  name={bukaMetode ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color={C.muted}
+                />
+              }
+            />
+
+            {bukaMetode &&
+              CALC_METHODS.map((m, i) => {
+                const aktif = settings.method === m.id;
+                return (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => pilihMetode(m.id)}
+                    style={({ pressed }) => [
+                      s.metode,
+                      aktif && s.metodeAktif,
+                      i === CALC_METHODS.length - 1 && { borderBottomWidth: 0 },
+                      pressed && { opacity: 0.8 },
+                    ]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[s.metodeNama, aktif && { color: C.green }]}>{m.nama}</Text>
+                      <Text style={s.metodeKet}>{m.ket}</Text>
+                    </View>
+                    <View style={[s.radio, aktif && s.radioAktif]}>
+                      {aktif && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                    </View>
+                  </Pressable>
+                );
+              })}
+          </Seksi>
+
+          {/* SINKRONISASI */}
+          <Seksi judul="SINKRONISASI">
+            <Baris
+              ikon="cloud-outline"
+              judul="Database Supabase"
+              ket="Otomatis dikirim setiap pengaturan diubah"
+              terakhir
+              kanan={
+                <View
+                  style={[
+                    s.badge,
+                    { borderColor: status.warna, backgroundColor: status.warna + '1A' },
                   ]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[s.metodeNama, aktif && { color: C.green }]}>{m.nama}</Text>
-                    <Text style={s.metodeKet}>{m.ket}</Text>
-                  </View>
-                  <View style={[s.radio, aktif && s.radioAktif]}>
-                    {aktif && <Text style={s.radioTeks}>✓</Text>}
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* CLOUD */}
-          <View style={s.kartu}>
-            <View style={s.barisJudul}>
-              <Text style={s.judulKartu}>Database Supabase</Text>
-              <View
-                style={[
-                  s.badge,
-                  { borderColor: status.warna, backgroundColor: status.warna + '1A' },
-                ]}>
-                <Text style={[s.badgeTeks, { color: status.warna }]}>{status.teks}</Text>
-              </View>
-            </View>
-
-            <Text style={s.catatan}>
-              Pengaturan disimpan di HP dan otomatis dikirim ke cloud setiap diubah. Tanpa internet,
-              aplikasi tetap jalan memakai data di HP.
-            </Text>
-
+                  <Text style={[s.badgeTeks, { color: status.warna }]}>{status.teks}</Text>
+                </View>
+              }
+            />
             <View style={s.duaTombol}>
               <Pressable
                 onPress={kirimKeCloud}
                 disabled={sync === 'syncing'}
                 style={({ pressed }) => [s.tombol, pressed && { opacity: 0.85 }]}>
-                <Text style={s.tombolTeks}>Kirim ke cloud</Text>
+                <Ionicons name="cloud-upload-outline" size={17} color="#FFFFFF" />
+                <Text style={s.tombolTeks}>Kirim</Text>
               </Pressable>
               <Pressable
                 onPress={ambilDariCloud}
                 disabled={sync === 'syncing'}
                 style={({ pressed }) => [s.tombolLuar, pressed && { opacity: 0.85 }]}>
-                <Text style={s.tombolLuarTeks}>Ambil dari cloud</Text>
+                <Ionicons name="cloud-download-outline" size={17} color={C.green} />
+                <Text style={s.tombolLuarTeks}>Ambil</Text>
               </Pressable>
             </View>
-
             {!!info && <Text style={s.info}>{info}</Text>}
-          </View>
+          </Seksi>
+
+          {/* DATA */}
+          <Seksi judul="DATA">
+            <Baris
+              ikon="checkmark-done-outline"
+              judul="Sholat tercatat"
+              nilai={String(stat.sholat)}
+            />
+            <Baris
+              ikon="heart-outline"
+              judul="Doa favorit"
+              nilai={String(stat.favorit)}
+              terakhir
+            />
+          </Seksi>
 
           {/* TENTANG */}
-          <View style={s.kartu}>
-            <Text style={s.judulKartu}>Tentang Sholaty</Text>
-            <Text style={s.catatan}>
-              Jadwal sholat dihitung berdasarkan koordinat lokasi dan metode yang dipilih. Aplikasi ini
-              tidak menggantikan jadwal resmi otoritas keagamaan setempat, jadi bandingkan dengan jadwal
-              masjid terdekat.
-            </Text>
-          </View>
+          <Seksi judul="TENTANG">
+            <Baris ikon="information-circle-outline" judul="Versi aplikasi" nilai={versi} />
+            <View style={s.tentang}>
+              <Text style={s.catatan}>
+                Jadwal sholat dihitung berdasarkan koordinat lokasi dan metode yang dipilih.
+                Aplikasi ini tidak menggantikan jadwal resmi otoritas keagamaan setempat, jadi
+                bandingkan dengan jadwal masjid terdekat.
+              </Text>
+            </View>
+          </Seksi>
+
+          {/* KELUAR */}
+          {session && (
+            <Pressable
+              onPress={konfirmasiKeluar}
+              style={({ pressed }) => [s.tombolKeluar, pressed && { opacity: 0.85 }]}>
+              <Ionicons name="log-out-outline" size={19} color={C.danger} />
+              <Text style={s.tombolKeluarTeks}>Keluar</Text>
+            </Pressable>
+          )}
 
           <Text style={s.footer}>✦ ۞ ✦</Text>
+          <Text style={s.footerVersi}>Sholaty v{versi}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -241,29 +405,30 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.deep },
   scroll: { backgroundColor: C.cream },
 
+  /* Header */
   header: {
     backgroundColor: C.deep,
-    paddingTop: 22,
-    paddingBottom: 76,
+    paddingTop: 18,
+    paddingBottom: 90,
     paddingHorizontal: 24,
     alignItems: 'center',
     borderBottomLeftRadius: 36,
     borderBottomRightRadius: 36,
   },
-  arab: { fontSize: 24, color: C.goldSoft, textAlign: 'center' },
-  ornamen: { flexDirection: 'row', alignItems: 'center', marginTop: 12, width: '60%' },
-  garis: { flex: 1, height: 1, backgroundColor: C.gold, opacity: 0.6 },
-  bintang: { color: C.gold, marginHorizontal: 10, fontSize: 14 },
-  title: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', letterSpacing: 2, marginTop: 14 },
-  sub: { color: '#BFD6CB', marginTop: 8, fontSize: 13, textAlign: 'center' },
+  arab: { fontSize: 22, color: C.goldSoft, textAlign: 'center' },
+  ornamen: { flexDirection: 'row', alignItems: 'center', marginTop: 10, width: '50%' },
+  garisEmas: { flex: 1, height: 1, backgroundColor: C.gold, opacity: 0.6 },
+  bintang: { color: C.gold, marginHorizontal: 10, fontSize: 13 },
+  title: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', letterSpacing: 2, marginTop: 12 },
 
   body: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingBottom: 32 },
 
-  kartuLuar: {
+  /* Profil */
+  profilLuar: {
     marginHorizontal: 20,
-    marginTop: -46,
+    marginTop: -64,
     padding: 3,
-    borderRadius: 26,
+    borderRadius: 28,
     backgroundColor: C.gold,
     elevation: 8,
     shadowColor: '#000',
@@ -271,77 +436,194 @@ const s = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
   },
+  profil: {
+    backgroundColor: C.green,
+    borderRadius: 25,
+    padding: 18,
+  },
+  profilAtas: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: C.deep,
+    borderWidth: 2,
+    borderColor: C.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarTeks: { fontSize: 26, fontWeight: '800', color: C.goldSoft },
+  masukSebagai: { fontSize: 10, color: C.goldSoft, fontWeight: '700', letterSpacing: 1.8 },
+  profilNama: { fontSize: 19, fontWeight: '800', color: '#FFFFFF', marginTop: 2 },
+  profilEmail: { fontSize: 12, color: '#BFD6CB', marginTop: 2 },
+  badgeAktif: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(201,162,75,0.2)',
+    borderWidth: 1,
+    borderColor: C.gold,
+  },
+  badgeAktifTeks: { fontSize: 11, fontWeight: '700', color: C.goldSoft },
+
   ringkas: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.green,
-    borderRadius: 23,
-    paddingVertical: 22,
+    marginTop: 18,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.18)',
   },
   ringkasItem: { flex: 1, alignItems: 'center' },
-  ringkasGaris: { width: 1, height: 40, backgroundColor: 'rgba(255,255,255,0.25)' },
-  ringkasAngka: { fontSize: 32, fontWeight: '800', color: '#FFFFFF' },
-  ringkasLabel: { fontSize: 12, color: C.goldSoft, fontWeight: '600', marginTop: 2 },
+  ringkasGaris: { width: 1, height: 34, backgroundColor: 'rgba(255,255,255,0.2)' },
+  ringkasAngka: { fontSize: 26, fontWeight: '800', color: '#FFFFFF' },
+  ringkasLabel: { fontSize: 11, color: C.goldSoft, fontWeight: '600', marginTop: 2 },
 
-  kartu: {
-    backgroundColor: C.card,
-    marginHorizontal: 20,
+  tombolMasuk: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: C.goldSoft,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    borderRadius: 14,
     marginTop: 16,
-    padding: 18,
-    borderRadius: 22,
+    alignSelf: 'stretch',
+  },
+  tombolMasukTeks: { color: C.deep, fontWeight: '800', fontSize: 14 },
+
+  /* Seksi */
+  seksi: { marginHorizontal: 20, marginTop: 22 },
+  seksiJudul: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: C.muted,
+    letterSpacing: 1.6,
+    marginBottom: 8,
+    marginLeft: 6,
+  },
+  grup: {
+    backgroundColor: C.card,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: C.border,
+    overflow: 'hidden',
   },
-  barisJudul: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  judulKartu: { fontSize: 16, fontWeight: '700', color: C.text },
-  catatan: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 8 },
 
+  /* Baris */
+  baris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  barisGaris: { borderBottomWidth: 1, borderBottomColor: C.border },
+  ikonKotak: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: C.greenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barisJudul: { fontSize: 15, fontWeight: '600', color: C.text },
+  barisKet: { fontSize: 12, color: C.muted, marginTop: 2 },
+  barisNilai: { fontSize: 14, color: C.muted, fontWeight: '600', maxWidth: '45%' },
+
+  /* Metode */
   metode: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
-    borderRadius: 14,
-    marginTop: 10,
-    borderWidth: 1.5,
-    borderColor: C.border,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+    backgroundColor: C.card,
   },
-  metodeAktif: { borderColor: C.green, backgroundColor: C.greenSoft },
-  metodeNama: { fontSize: 15, fontWeight: '700', color: C.text },
+  metodeAktif: { backgroundColor: C.greenSoft },
+  metodeNama: { fontSize: 14, fontWeight: '700', color: C.text },
   metodeKet: { fontSize: 12, color: C.muted, marginTop: 2 },
   radio: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: C.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioAktif: { backgroundColor: C.green, borderColor: C.green },
-  radioTeks: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 
-  badge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
-  badgeTeks: { fontSize: 12, fontWeight: '700' },
-
-  duaTombol: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  /* Sinkronisasi */
+  badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
+  badgeTeks: { fontSize: 11, fontWeight: '700' },
+  duaTombol: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingTop: 4,
+    paddingBottom: 14,
+    borderTopWidth: 1,
+    borderTopColor: C.border,
+    paddingVertical: 14,
+  },
   tombol: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 8,
     backgroundColor: C.green,
-    paddingVertical: 13,
+    paddingVertical: 12,
     borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   tombolTeks: { color: '#FFFFFF', fontWeight: '700' },
   tombolLuar: {
     flex: 1,
-    paddingVertical: 13,
+    flexDirection: 'row',
+    gap: 8,
+    paddingVertical: 12,
     borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: C.green,
   },
   tombolLuarTeks: { color: C.green, fontWeight: '700' },
-  info: { color: C.green, fontSize: 12, marginTop: 12, fontWeight: '600' },
+  info: {
+    color: C.green,
+    fontSize: 12,
+    fontWeight: '600',
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+  },
 
-  footer: { textAlign: 'center', color: C.gold, marginTop: 24, fontSize: 16 },
+  /* Tentang */
+  tentang: { paddingHorizontal: 16, paddingBottom: 14 },
+  catatan: { color: C.muted, fontSize: 12, lineHeight: 18 },
+
+  /* Keluar */
+  tombolKeluar: {
+    flexDirection: 'row',
+    gap: 8,
+    marginHorizontal: 20,
+    marginTop: 24,
+    
+    paddingVertical: 14,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: C.danger,
+    backgroundColor: C.card,
+  },
+  tombolKeluarTeks: { color: C.danger, fontWeight: '800', fontSize: 15 },
+
+  footer: { textAlign: 'center', color: C.gold, marginTop: 26, fontSize: 16 },
+  footerVersi: { textAlign: 'center', color: C.muted, marginTop: 6, fontSize: 11 },
 });

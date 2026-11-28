@@ -1,143 +1,226 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 const EMAS = '#C9A24B';
 const EMAS_MUDA = '#E8D3A0';
 const LANGIT = '#0B3D2E';
-const SILUET = '#082B20';
-const SILUET_MUDA = '#0F4A38';
+
+// Bayangan netral tipis (bukan hijau) agar video tetap jernih
+const BAYANGAN_ATAS = 0.12;
+
+/* Video yang sama dengan halaman Jadwal, dan foto cadangan selagi video dimuat */
+const VIDEO_HEADER = require('../../assets/videos/masjid3.mp4');
+const FOTO_HEADER = require('../../assets/images/masjid_header.jpg');
 
 type Props = { tanggal: string };
 
 export default function HeaderMasjid({ tanggal }: Props) {
+  /* video berulang terus, tanpa suara */
+    const player = useVideoPlayer(VIDEO_HEADER, (p) => {
+    p.loop = true;
+    p.muted = true;
+        p.playbackRate = 3;
+    p.timeUpdateEventInterval = 0.1; // cek posisi video tiap 0,1 detik
+
+    // lompat ke awal sebelum video benar-benar habis, jadi tanpa jeda
+    p.addListener('timeUpdate', ({ currentTime }) => {
+      if (p.duration > 0 && currentTime >= p.duration - 0.4) {
+        p.currentTime = 0;
+      }
+    });
+
+    p.play();
+  });
+
   return (
-    <View style={styles.header}>
-      {/* langit: bintang dan bulan sabit */}
-      <View style={styles.langit} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 280 120">
-          <Circle cx="40" cy="30" r="1.2" fill={EMAS_MUDA} opacity={0.8} />
-          <Circle cx="70" cy="62" r="1" fill={EMAS_MUDA} opacity={0.6} />
-          <Circle cx="22" cy="86" r="1.3" fill={EMAS_MUDA} opacity={0.7} />
-          <Circle cx="104" cy="18" r="1" fill={EMAS_MUDA} opacity={0.6} />
-          <Circle cx="176" cy="22" r="1.2" fill={EMAS_MUDA} opacity={0.7} />
-          <Circle cx="206" cy="70" r="1" fill={EMAS_MUDA} opacity={0.6} />
-          <Circle cx="250" cy="96" r="1.3" fill={EMAS_MUDA} opacity={0.7} />
-          <Circle cx="262" cy="14" r="1" fill={EMAS_MUDA} opacity={0.6} />
-          <Circle cx="238" cy="40" r="14" fill={EMAS} />
-          <Circle cx="244" cy="36" r="12" fill={LANGIT} />
-        </Svg>
+    <ImageBackground
+      source={FOTO_HEADER}
+      resizeMode="cover"
+      style={styles.header}
+      imageStyle={{ objectPosition: 'center 75%' } as any}
+    >
+      {/* 0. video asli, tanpa filter warna */}
+            <VideoView
+        player={player}
+        style={styles.video}
+        contentFit="cover"
+        nativeControls={false}
+        pointerEvents="none"
+      />
+
+      {/* semburat hijau tipis */}
+      <View style={styles.warnaHijau} pointerEvents="none" />
+
+      {/* 1. bayangan tipis merata (netral) */}
+      <View style={styles.bayanganAtas} pointerEvents="none" />
+
+      {/* 2. gradasi gelap lembut di bagian bawah (tempat tulisan) */}
+      <View style={styles.gradasi} pointerEvents="none">
+        <View style={[styles.pita, { opacity: 0.1 }]} />
+        <View style={[styles.pita, { opacity: 0.2 }]} />
+        <View style={[styles.pita, { opacity: 0.32 }]} />
+        <View style={[styles.pita, { opacity: 0.46 }]} />
+        <View style={[styles.pita, { opacity: 0.6 }]} />
       </View>
 
-      {/* teks */}
+      {/* bingkai emas ganda, tipis dan elegan */}
+      <View style={styles.bingkaiLuar} pointerEvents="none" />
+      <View style={styles.bingkaiDalam} pointerEvents="none" />
+
       <View style={styles.teks}>
         <Text style={styles.bismillah}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</Text>
-        <Text style={styles.logo}>Sholaty</Text>
-        <Text style={styles.sapaan}>Assalamu'alaikum, yuk jaga sholat</Text>
+
+        <View style={styles.ornamenBaris}>
+          <View style={styles.garisEmas} />
+          <Text style={styles.ornamen}>✦</Text>
+          <View style={styles.garisEmas} />
+        </View>
+
+        <Text style={styles.logo}>SHOLATY</Text>
+        <Text style={styles.sapaan}>Assalamu&apos;alaikum, yuk jaga sholat</Text>
+
         <View style={styles.pilTanggal}>
           <Ionicons name="calendar-outline" size={14} color={EMAS_MUDA} />
           <Text style={styles.pilTanggalTeks}>{tanggal}</Text>
         </View>
       </View>
-
-      {/* siluet masjid */}
-      <View style={styles.masjid}>
-        <Svg width="100%" height="100%" viewBox="0 0 280 110">
-          <Path d="M0 80 V64 Q0 52 12 52 Q24 52 24 64 V80 Z" fill={SILUET_MUDA} />
-          <Path d="M256 80 V64 Q256 52 268 52 Q280 52 280 64 V80 Z" fill={SILUET_MUDA} />
-          <Rect x="0" y="80" width="280" height="30" fill={SILUET} />
-          <Rect x="24" y="66" width="232" height="44" fill={SILUET} />
-
-          {/* menara kiri */}
-          <Rect x="26" y="34" width="8" height="46" fill={SILUET} />
-          <Rect x="23" y="46" width="14" height="3" fill={SILUET} />
-          <Path d="M26 34 L30 14 L34 34 Z" fill={SILUET} />
-          <Circle cx="30" cy="11" r="2.6" fill={EMAS} />
-
-          {/* menara kanan */}
-          <Rect x="246" y="34" width="8" height="46" fill={SILUET} />
-          <Rect x="243" y="46" width="14" height="3" fill={SILUET} />
-          <Path d="M246 34 L250 14 L254 34 Z" fill={SILUET} />
-          <Circle cx="250" cy="11" r="2.6" fill={EMAS} />
-
-          {/* kubah samping */}
-          <Path d="M60 66 Q60 44 80 44 Q100 44 100 66 Z" fill={SILUET} stroke={EMAS} strokeWidth={1} strokeOpacity={0.8} />
-          <Path d="M180 66 Q180 44 200 44 Q220 44 220 66 Z" fill={SILUET} stroke={EMAS} strokeWidth={1} strokeOpacity={0.8} />
-
-          {/* kubah utama */}
-          <Path d="M100 66 Q100 20 140 20 Q180 20 180 66 Z" fill={SILUET} stroke={EMAS} strokeWidth={1.2} strokeOpacity={0.9} />
-          <Rect x="139.4" y="8" width="1.2" height="12" fill={EMAS} />
-          <Circle cx="140" cy="6" r="4" fill={EMAS} />
-          <Circle cx="141.6" cy="5" r="3.3" fill={LANGIT} />
-
-          {/* jendela menyala */}
-          <Path d="M122 80 V72 Q125 66 128 72 V80 Z" fill={EMAS} opacity={0.9} />
-          <Path d="M137 80 V70 Q140 63 143 70 V80 Z" fill={EMAS} opacity={0.95} />
-          <Path d="M152 80 V72 Q155 66 158 72 V80 Z" fill={EMAS} opacity={0.9} />
-          <Path d="M77 80 V73 Q80 68 83 73 V80 Z" fill={EMAS} opacity={0.8} />
-          <Path d="M197 80 V73 Q200 68 203 73 V80 Z" fill={EMAS} opacity={0.8} />
-        </Svg>
-      </View>
-    </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
     backgroundColor: LANGIT,
-    paddingTop: 22,
+    paddingTop: 64,
+    paddingBottom: 120,
+    minHeight: 420,
     overflow: 'hidden',
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    justifyContent: 'center',
+    borderBottomLeftRadius: 44,
+    borderBottomRightRadius: 44,
   },
-  langit: {
+  video: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    aspectRatio: 280 / 120,
+    bottom: 0,
+  },
+
+  warnaHijau: {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: '#1B6B4E',
+  opacity: 0.08,
+},
+  bayanganAtas: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: `rgba(0,0,0,${BAYANGAN_ATAS})`,
+  },
+  gradasi: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '70%',
+  },
+  pita: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  bingkaiLuar: {
+    position: 'absolute',
+    top: 14,
+    left: 14,
+    right: 14,
+    bottom: 100,
+    borderWidth: 1,
+    borderColor: 'rgba(232,211,160,0.6)',
+    borderRadius: 26,
+  },
+  bingkaiDalam: {
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    right: 20,
+    bottom: 106,
+    borderWidth: 0.5,
+    borderColor: 'rgba(232,211,160,0.35)',
+    borderRadius: 21,
   },
   teks: {
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 28,
   },
   bismillah: {
-    fontSize: 14,
+    fontSize: 22,
     color: EMAS_MUDA,
     textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
+  },
+  ornamenBaris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    width: '46%',
+  },
+  garisEmas: {
+    flex: 1,
+    height: 1,
+    backgroundColor: EMAS,
+    opacity: 0.9,
+  },
+  ornamen: {
+    color: EMAS,
+    marginHorizontal: 12,
+    fontSize: 14,
   },
   logo: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 38,
+    fontWeight: '300',
     color: '#FFFFFF',
-    letterSpacing: 4,
-    marginTop: 8,
+    letterSpacing: 12,
+    marginTop: 18,
+    paddingLeft: 12, // menyeimbangkan letterSpacing agar tetap di tengah
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
   },
   sapaan: {
     fontSize: 14,
     color: EMAS_MUDA,
-    marginTop: 8,
-    fontWeight: '600',
+    marginTop: 12,
+    fontWeight: '500',
+    letterSpacing: 1.5,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   pilTanggal: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
+    gap: 8,
+    marginTop: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(201,162,75,0.5)',
-    backgroundColor: 'rgba(201,162,75,0.15)',
+    borderColor: 'rgba(201,162,75,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.35)',
   },
   pilTanggalTeks: {
     color: EMAS_MUDA,
     fontSize: 12,
-  },
-  masjid: {
-    width: '100%',
-    aspectRatio: 280 / 110,
-    marginTop: 10,
+    letterSpacing: 1,
   },
 });

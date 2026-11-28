@@ -12,12 +12,8 @@ export function useHeading(active: boolean) {
   useEffect(() => {
     if (!active) {
       smooth.current = null;
-      setHeading(null);
-      setError('');
       return;
     }
-
-    setError('');
 
     const push = (raw: number, acc = 3) => {
       const prev = smooth.current;
@@ -29,6 +25,7 @@ export function useHeading(active: boolean) {
       smooth.current = next;
       setHeading(next);
       setAccuracy(acc);
+      setError('');
     };
 
     // ---------- WEB ----------
@@ -81,5 +78,9 @@ export function useHeading(active: boolean) {
     };
   }, [active]);
 
-  return { heading, accuracy, error };
+  return {
+    heading: active ? heading : null,
+    accuracy,
+    error: active ? error : '',
+  };
 }

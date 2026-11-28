@@ -1,25 +1,30 @@
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Platform,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    Vibration,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  ImageBackground,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Vibration,
+  View,
+  useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import QiblaMap from '../components/QiblaMap';
 import { useHeading } from '../hooks/use-heading';
 import { searchCity as cariKota, getUserLocation } from '../services/locationService';
 import { arahMataAngin, hitungKiblat, jarakKeKabah } from '../services/qiblaService';
 
+/* ⚠️ Simpan foto masjid kamu di sini (ubah path/nama file jika berbeda) */
+const FOTO_MASJID = require('../../assets/images/masjid.jpg');
+
 const WARNA = {
+  hijauGelap: '#072A20',
   hijauTua: '#0B3D2E',
   hijau: '#14573F',
   hijauMuda: '#E6F0EA',
@@ -30,13 +35,85 @@ const WARNA = {
   teks: '#12352A',
   teksLembut: '#5F7A6E',
   error: '#B3382C',
-  // warna status kompas
-  lurus: '#1FA85A', // hijau = sudah menghadap kiblat
-  belum: '#D64545', // merah = belum lurus
-  diam: '#9DB5A9', // abu = kompas belum aktif
+  lurus: '#1FA85A',
+  belum: '#D64545',
+  diam: '#9DB5A9',
 };
 
 type Lokasi = { latitude: number; longitude: number; nama: string };
+
+/* ---------------- BINTANG 8 SUDUT ---------------- */
+function Bintang({ size, warna, opacity = 1 }: { size: number; warna: string; opacity?: number }) {
+  const kotak = {
+    position: 'absolute' as const,
+    width: size,
+    height: size,
+    borderWidth: 1.5,
+    borderColor: warna,
+  };
+  return (
+    <View style={{ width: size, height: size, opacity }} pointerEvents="none">
+      <View style={kotak} />
+      <View style={[kotak, { transform: [{ rotate: '45deg' }] }]} />
+    </View>
+  );
+}
+
+/* ---------------- HEADER FOTO MASJID ---------------- */
+const TINGGI_HEADER = 330;
+const JUMLAH_FADE = 14;
+
+function HeaderMasjid({ namaLokasi }: { namaLokasi?: string | null }) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <ImageBackground
+      source={FOTO_MASJID}
+      resizeMode="cover"
+      style={[s.header, { height: TINGGI_HEADER + insets.top }]}
+    >
+      {/* lapisan hijau gelap di atas foto agar teks terbaca */}
+      <View style={s.overlay} pointerEvents="none" />
+      <View style={s.overlayAtas} pointerEvents="none" />
+
+      {/* gradasi pudar ke warna latar halaman */}
+      <View style={s.fadeWrap} pointerEvents="none">
+        {Array.from({ length: JUMLAH_FADE }).map((_, i) => (
+          <View
+            key={i}
+            style={{
+              height: 14,
+              backgroundColor: WARNA.krem,
+              opacity: Math.pow((i + 1) / JUMLAH_FADE, 1.6),
+            }}
+          />
+        ))}
+      </View>
+
+      {/* isi header */}
+      <View style={[s.headerIsi, { paddingTop: insets.top + 22 }]}>
+        <Text style={s.arab}>اتجاه القبلة</Text>
+
+        <View style={s.ornamenBaris}>
+          <View style={s.garisEmas} />
+          <Bintang size={11} warna={WARNA.emas} />
+          <View style={s.garisEmas} />
+        </View>
+
+        <Text style={s.judul}>Arah Kiblat</Text>
+
+        <View style={s.chip}>
+          <View
+            style={[s.titik, { backgroundColor: namaLokasi ? '#3FD28A' : WARNA.emasMuda }]}
+          />
+          <Text style={s.chipTeks} numberOfLines={1}>
+            {namaLokasi ? namaLokasi : 'Aktifkan lokasi untuk memulai'}
+          </Text>
+        </View>
+      </View>
+    </ImageBackground>
+  );
+}
 
 /* ---------------- KOMPAS ---------------- */
 function Kompas({
@@ -64,7 +141,6 @@ function Kompas({
 
   return (
     <View style={{ width: size, height: size }}>
-      {/* cincin luar — berubah warna sesuai status */}
       <View
         style={{
           position: 'absolute',
@@ -77,7 +153,6 @@ function Kompas({
         }}
       />
 
-      {/* piringan yang berputar mengikuti arah HP */}
       <View
         style={{
           position: 'absolute',
@@ -132,7 +207,6 @@ function Kompas({
           );
         })}
 
-        {/* jarum + ikon Ka'bah (hanya muncul setelah lokasi ditemukan) */}
         {bearing !== null && (
           <View
             style={{
@@ -174,7 +248,6 @@ function Kompas({
         )}
       </View>
 
-      {/* penunjuk tetap di atas = arah hadap HP */}
       <View
         style={{
           position: 'absolute',
@@ -217,13 +290,11 @@ export default function QiblaScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Kompas baru aktif SETELAH lokasi ditemukan
   const { heading, accuracy, error: sensorError } = useHeading(lokasi !== null);
 
   const bearing = lokasi ? hitungKiblat(lokasi.latitude, lokasi.longitude) : null;
   const jarak = lokasi ? jarakKeKabah(lokasi.latitude, lokasi.longitude) : null;
 
-  // selisih terpendek: positif = putar ke kanan, negatif = putar ke kiri
   const delta =
     bearing !== null && heading !== null ? ((bearing - heading + 540) % 360) - 180 : null;
   const lurus = delta !== null && Math.abs(delta) <= 5;
@@ -232,14 +303,14 @@ export default function QiblaScreen() {
   const latar = delta === null ? WARNA.putih : lurus ? '#EAFBF1' : '#FFF1F0';
 
   let status = 'Tekan "Lokasi Saya" untuk mengaktifkan kompas';
-  if (lokasi && heading === null) status = sensorError || 'Menunggu sensor kompas… gerakkan HP perlahan';
+  if (lokasi && heading === null)
+    status = sensorError || 'Menunggu sensor kompas… gerakkan HP perlahan';
   if (delta !== null) {
     status = lurus
       ? 'Sudah menghadap kiblat ✓'
       : `Putar ke ${delta > 0 ? 'kanan' : 'kiri'} ${Math.abs(Math.round(delta))}°`;
   }
 
-  // getar sekali saat baru saja lurus
   const sebelumnya = useRef(false);
   useEffect(() => {
     if (lurus && !sebelumnya.current && Platform.OS !== 'web') Vibration.vibrate(80);
@@ -287,40 +358,30 @@ export default function QiblaScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView style={{ backgroundColor: WARNA.krem }} showsVerticalScrollIndicator={false}>
-        {/* HEADER */}
-        <View style={styles.header}>
-          <Text style={styles.arab}>اتجاه القبلة</Text>
-          <View style={styles.ornamenBaris}>
-            <View style={styles.garisEmas} />
-            <Text style={styles.ornamen}>✦</Text>
-            <View style={styles.garisEmas} />
-          </View>
-          <Text style={styles.logo}>Arah Kiblat</Text>
-          <Text style={styles.sub}>
-            {lokasi ? `Dari ${lokasi.nama}` : 'Aktifkan lokasi untuk mencari arah kiblat'}
-          </Text>
-        </View>
+    <View style={s.container}>
+      {/* status bar transparan agar foto tampil sampai ke atas layar */}
+      <StatusBar style="light" />
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
+        <HeaderMasjid namaLokasi={lokasi?.nama} />
 
         {/* KARTU KOMPAS */}
-        <View style={styles.kartuLuar}>
-          <View style={styles.kartuKompas}>
+        <View style={s.kartuLuar}>
+          <View style={s.kartuKompas}>
             <Kompas size={size} heading={heading} bearing={bearing} warna={warna} latar={latar} />
 
-            <View style={[styles.statusPil, { backgroundColor: warna }]}>
-              <Text style={styles.statusTeks}>{status}</Text>
+            <View style={[s.statusPil, { backgroundColor: warna }]}>
+              <Text style={s.statusTeks}>{status}</Text>
             </View>
 
             {heading !== null && accuracy <= 1 && (
-              <Text style={styles.kalibrasi}>
+              <Text style={s.kalibrasi}>
                 Kompas kurang akurat. Gerakkan HP membentuk angka 8 untuk kalibrasi.
               </Text>
             )}
 
             <TouchableOpacity
-              style={styles.tombolLokasi}
+              style={s.tombolLokasi}
               onPress={handleLokasi}
               disabled={loading}
               activeOpacity={0.85}
@@ -328,40 +389,40 @@ export default function QiblaScreen() {
               {loading ? (
                 <ActivityIndicator color={WARNA.putih} />
               ) : (
-                <Text style={styles.teksTombol}>📍 Lokasi Saya</Text>
+                <Text style={s.teksTombol}>📍 Lokasi Saya</Text>
               )}
             </TouchableOpacity>
           </View>
         </View>
 
-        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!!error && <Text style={s.error}>{error}</Text>}
 
         {/* INFO */}
-        <View style={styles.infoBaris}>
-          <View style={styles.info}>
-            <Text style={styles.infoLabel}>Arah Kiblat</Text>
-            <Text style={styles.infoNilai}>{bearing !== null ? `${bearing.toFixed(1)}°` : '--'}</Text>
-            <Text style={styles.infoKet}>{bearing !== null ? arahMataAngin(bearing) : ' '}</Text>
+        <View style={s.infoBaris}>
+          <View style={s.info}>
+            <Text style={s.infoLabel}>Arah Kiblat</Text>
+            <Text style={s.infoNilai}>{bearing !== null ? `${bearing.toFixed(1)}°` : '--'}</Text>
+            <Text style={s.infoKet}>{bearing !== null ? arahMataAngin(bearing) : ' '}</Text>
           </View>
-          <View style={styles.info}>
-            <Text style={styles.infoLabel}>Jarak ke Ka'bah</Text>
-            <Text style={styles.infoNilai}>
+          <View style={s.info}>
+            <Text style={s.infoLabel}>Jarak ke Ka&apos;bah</Text>
+            <Text style={s.infoNilai}>
               {jarak !== null ? Math.round(jarak).toLocaleString('id-ID') : '--'}
             </Text>
-            <Text style={styles.infoKet}>kilometer</Text>
+            <Text style={s.infoKet}>kilometer</Text>
           </View>
-          <View style={styles.info}>
-            <Text style={styles.infoLabel}>Arah HP</Text>
-            <Text style={styles.infoNilai}>{heading !== null ? `${Math.round(heading)}°` : '--'}</Text>
-            <Text style={styles.infoKet}>{heading !== null ? arahMataAngin(heading) : ' '}</Text>
+          <View style={s.info}>
+            <Text style={s.infoLabel}>Arah HP</Text>
+            <Text style={s.infoNilai}>{heading !== null ? `${Math.round(heading)}°` : '--'}</Text>
+            <Text style={s.infoKet}>{heading !== null ? arahMataAngin(heading) : ' '}</Text>
           </View>
         </View>
 
         {/* CARI KOTA MANUAL */}
-        <View style={styles.kartu}>
-          <Text style={styles.judulKartu}>Atau pilih kota manual</Text>
+        <View style={s.kartu}>
+          <Text style={s.judulKartu}>Atau pilih kota manual</Text>
           <TextInput
-            style={styles.input}
+            style={s.input}
             placeholder="Cari kota atau kabupaten..."
             placeholderTextColor="#8AA398"
             value={query}
@@ -370,92 +431,140 @@ export default function QiblaScreen() {
             returnKeyType="search"
           />
           <TouchableOpacity
-            style={styles.tombolCari}
+            style={s.tombolCari}
             onPress={handleCari}
             disabled={loading}
             activeOpacity={0.85}
           >
-            <Text style={styles.teksTombol}>Cari Lokasi</Text>
+            <Text style={s.teksTombol}>Cari Lokasi</Text>
           </TouchableOpacity>
           {lokasi && (
-            <Text style={styles.koordinat}>
+            <Text style={s.koordinat}>
               {lokasi.nama} • {lokasi.latitude.toFixed(4)}, {lokasi.longitude.toFixed(4)}
             </Text>
           )}
         </View>
 
         {/* PETA */}
-        <View style={styles.kartu}>
-          <Text style={styles.judulKartu}>Peta Arah Kiblat</Text>
+        <View style={s.kartu}>
+          <Text style={s.judulKartu}>Peta Arah Kiblat</Text>
           {lokasi ? (
             <>
               <QiblaMap latitude={lokasi.latitude} longitude={lokasi.longitude} />
-              <Text style={styles.catatan}>
-                Garis emas putus-putus adalah jalur terpendek menuju Ka'bah. Peta membutuhkan internet.
+              <Text style={s.catatan}>
+                Garis emas putus-putus adalah jalur terpendek menuju Ka&apos;bah. Peta membutuhkan internet.
               </Text>
             </>
           ) : (
-            <View style={styles.petaKosong}>
+            <View style={s.petaKosong}>
               <Text style={{ fontSize: 34 }}>🗺️</Text>
-              <Text style={styles.petaKosongTeks}>Peta tampil setelah lokasi ditemukan</Text>
+              <Text style={s.petaKosongTeks}>Peta tampil setelah lokasi ditemukan</Text>
             </View>
           )}
         </View>
 
         {/* TIPS */}
-        <View style={styles.kartu}>
-          <Text style={styles.judulKartu}>Tips akurasi</Text>
-          <Text style={styles.tips}>• Letakkan HP mendatar, jauhkan dari magnet dan benda logam.</Text>
-          <Text style={styles.tips}>• Merah = belum lurus, hijau = sudah menghadap kiblat (toleransi ±5°).</Text>
-          <Text style={styles.tips}>• Arah dihitung dari koordinat, bukan dari peta, jadi tetap bisa tanpa internet.</Text>
-          <Text style={styles.tips}>• Pastikan juga dengan arah kiblat masjid setempat.</Text>
+        <View style={s.kartu}>
+          <Text style={s.judulKartu}>Tips akurasi</Text>
+          <Text style={s.tips}>• Letakkan HP mendatar, jauhkan dari magnet dan benda logam.</Text>
+          <Text style={s.tips}>• Merah = belum lurus, hijau = sudah menghadap kiblat (toleransi ±5°).</Text>
+          <Text style={s.tips}>• Arah dihitung dari koordinat, bukan dari peta, jadi tetap bisa tanpa internet.</Text>
+          <Text style={s.tips}>• Pastikan juga dengan arah kiblat masjid setempat.</Text>
         </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.ornamen}>✦ ۞ ✦</Text>
-          <Text style={styles.footerText}>Semoga ibadah kita diterima</Text>
+        <View style={s.footer}>
+          <Text style={s.ornamen}>✦ ۞ ✦</Text>
+          <Text style={s.footerText}>Semoga ibadah kita diterima</Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: WARNA.hijauTua },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: WARNA.krem },
 
-  header: {
-    backgroundColor: WARNA.hijauTua,
-    paddingTop: 22,
-    paddingBottom: 70,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
+  /* ---- header foto ---- */
+  header: { width: '100%', justifyContent: 'flex-start', backgroundColor: WARNA.hijauTua },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(7,42,32,0.55)',
   },
-  arab: { fontSize: 24, color: WARNA.emasMuda, textAlign: 'center' },
-  ornamenBaris: { flexDirection: 'row', alignItems: 'center', marginTop: 12, width: '60%' },
-  garisEmas: { flex: 1, height: 1, backgroundColor: WARNA.emas, opacity: 0.6 },
-  ornamen: { color: WARNA.emas, marginHorizontal: 10, fontSize: 14 },
-  logo: { fontSize: 28, fontWeight: '800', color: WARNA.putih, letterSpacing: 2, marginTop: 14 },
-  sub: { color: '#BFD6CB', marginTop: 8, fontSize: 14, textAlign: 'center' },
+  overlayAtas: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 120,
+    backgroundColor: 'rgba(7,42,32,0.35)',
+  },
+  fadeWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  headerIsi: { alignItems: 'center', paddingHorizontal: 24 },
+  arab: {
+    fontSize: 36,
+    color: WARNA.emasMuda,
+    textAlign: 'center',
+    lineHeight: 56,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
+  },
+  ornamenBaris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '52%',
+    marginTop: 2,
+    gap: 10,
+  },
+  garisEmas: { flex: 1, height: 1, backgroundColor: WARNA.emas, opacity: 0.8 },
+  judul: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: WARNA.putih,
+    letterSpacing: 3,
+    marginTop: 12,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+    maxWidth: '92%',
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+  },
+  titik: { width: 8, height: 8, borderRadius: 4 },
+  chipTeks: { color: WARNA.putih, fontSize: 13, fontWeight: '600', flexShrink: 1 },
 
+  /* ---- kartu kompas ---- */
   kartuLuar: {
     marginHorizontal: 20,
-    marginTop: -46,
-    padding: 3,
-    borderRadius: 30,
+    marginTop: -64,
+    padding: 2.5,
+    borderRadius: 32,
     backgroundColor: WARNA.emas,
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
+    shadowColor: WARNA.hijauGelap,
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
   },
   kartuKompas: {
     backgroundColor: WARNA.putih,
     paddingVertical: 28,
     paddingHorizontal: 16,
-    borderRadius: 27,
+    borderRadius: 30,
     alignItems: 'center',
   },
   statusPil: {
@@ -470,7 +579,7 @@ const styles = StyleSheet.create({
     backgroundColor: WARNA.hijau,
     paddingVertical: 15,
     paddingHorizontal: 32,
-    borderRadius: 16,
+    borderRadius: 18,
     alignItems: 'center',
     marginTop: 20,
     minWidth: 200,
@@ -479,29 +588,41 @@ const styles = StyleSheet.create({
 
   error: { color: WARNA.error, marginHorizontal: 24, marginTop: 14, fontSize: 13, textAlign: 'center' },
 
+  /* ---- info ---- */
   infoBaris: { flexDirection: 'row', marginHorizontal: 20, marginTop: 18, gap: 10 },
   info: {
     flex: 1,
     backgroundColor: WARNA.putih,
-    borderRadius: 18,
+    borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 6,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#EFE7D2',
+    elevation: 2,
+    shadowColor: WARNA.hijauGelap,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
   infoLabel: { fontSize: 11, color: WARNA.teksLembut, fontWeight: '600', textAlign: 'center' },
   infoNilai: { fontSize: 20, color: WARNA.hijau, fontWeight: '800', marginTop: 6 },
   infoKet: { fontSize: 11, color: WARNA.teksLembut, marginTop: 2 },
 
+  /* ---- kartu umum ---- */
   kartu: {
     backgroundColor: WARNA.putih,
     marginHorizontal: 20,
     marginTop: 18,
     padding: 18,
-    borderRadius: 22,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: WARNA.emasMuda,
+    elevation: 2,
+    shadowColor: WARNA.hijauGelap,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
   judulKartu: { fontSize: 16, fontWeight: '700', color: WARNA.teks, marginBottom: 12 },
   input: {
@@ -534,5 +655,6 @@ const styles = StyleSheet.create({
   tips: { color: WARNA.teks, fontSize: 13, lineHeight: 20, marginTop: 4 },
 
   footer: { paddingVertical: 30, alignItems: 'center' },
+  ornamen: { color: WARNA.emas, fontSize: 14 },
   footerText: { color: WARNA.teksLembut, marginTop: 8, fontSize: 13 },
 });

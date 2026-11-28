@@ -8,6 +8,7 @@ import type { ColorValue } from 'react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { initDatabase } from '../../database/initDatabase';
+import CustomTabBar from '../components/CustomTabBar';
 
 type NamaIcon = keyof typeof Ionicons.glyphMap;
 
@@ -41,24 +42,9 @@ function IsiAplikasi() {
     <View style={{ flex: 1 }}>
       <StatusBar style="light" />
 
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: C.gold,
-          tabBarInactiveTintColor: C.goldSoft,
-          tabBarStyle: {
-            backgroundColor: C.deep,
-            borderTopColor: C.gold,
-            borderTopWidth: 1,
-            height: 56 + bawah,
-            paddingTop: 6,
-            paddingBottom: bawah,
-          },
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '700',
-          },
-        }}
+            <Tabs
+        tabBar={(props) => <CustomTabBar {...props} />}
+        screenOptions={{ headerShown: false }}
       >
         <Tabs.Screen
           name="index"

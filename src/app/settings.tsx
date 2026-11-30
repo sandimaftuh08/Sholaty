@@ -3,9 +3,10 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FooterSholaty from '@/components/FooterSholaty';
 import { C, MAX_WIDTH } from '@/constants/palette';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -182,12 +183,53 @@ export default function SettingsScreen() {
     setInfo('Pengaturan dari cloud sudah diterapkan.');
   }
 
-  function konfirmasiKeluar() {
-    Alert.alert('Keluar dari akun?', 'Pengaturan di HP tetap tersimpan.', [
+  async function lakukanKeluar() {
+  try {
+    await signOut();
+    await saveJson(KEY_SYNCED, false);
+  } catch {
+    if (Platform.OS === 'web') window.alert('Gagal keluar. Coba lagi.');
+    else Alert.alert('Gagal keluar', 'Coba lagi beberapa saat.');
+  }
+}
+
+function konfirmasiKeluar() {
+  if (Platform.OS === 'web') {
+    if (window.confirm('Keluar dari akun? Pengaturan di HP tetap tersimpan.')) {
+      lakukanKeluar();
+    }
+    return;
+  }
+  Alert.alert('Keluar dari akun?', 'Pengaturan di HP tetap tersimpan.', [
+    { text: 'Batal', style: 'cancel' },
+    { text: 'Keluar', style: 'destructive', onPress: lakukanKeluar },
+  ]);
+}
+
+  async function gantiAkun() {
+    try {
+      await signOut();
+      await saveJson(KEY_SYNCED, false);
+      router.push('/login');
+    } catch {
+      if (Platform.OS === 'web') window.alert('Gagal ganti akun. Coba lagi.');
+      else Alert.alert('Gagal ganti akun', 'Coba lagi beberapa saat.');
+    }
+  }
+
+  function konfirmasiGanti() {
+    if (Platform.OS === 'web') {
+      if (window.confirm('Ganti akun? Kamu akan keluar dari akun ini lebih dulu.')) {
+        gantiAkun();
+      }
+      return;
+    }
+    Alert.alert('Ganti akun?', 'Kamu akan keluar dari akun ini lebih dulu.', [
       { text: 'Batal', style: 'cancel' },
-      { text: 'Keluar', style: 'destructive', onPress: () => signOut() },
+      { text: 'Lanjut', onPress: gantiAkun },
     ]);
   }
+
 
   const status = SYNC_INFO[sync];
   const metodeAktif = CALC_METHODS.find((m) => m.id === settings.method);
@@ -274,9 +316,17 @@ export default function SettingsScreen() {
           {session && (
             <Seksi judul="AKUN">
               <Baris ikon="person-outline" judul="Nama" nilai={nama} />
-              <Baris ikon="mail-outline" judul="Email" nilai={email} terakhir />
+              <Baris ikon="mail-outline" judul="Email" nilai={email} />
+              <Baris
+                ikon="swap-horizontal-outline"
+               judul="Ganti akun"
+                ket="Keluar lalu masuk dengan akun lain"
+                 onPress={konfirmasiGanti}
+                terakhir
+                          />
             </Seksi>
           )}
+
 
           {/* JADWAL SHOLAT */}
           <Seksi judul="JADWAL SHOLAT">
@@ -393,13 +443,15 @@ export default function SettingsScreen() {
             </Pressable>
           )}
 
-          <Text style={s.footer}>✦ ۞ ✦</Text>
-          <Text style={s.footerVersi}>Sholaty v{versi}</Text>
-        </View>
+                  </View>
+
+        <FooterSholaty />
       </ScrollView>
     </SafeAreaView>
   );
+
 }
+
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.deep },

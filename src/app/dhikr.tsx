@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CalculationMethod, Coordinates, PrayerTimes } from 'adhan';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
+import FooterSholaty from '@/components/FooterSholaty';
 import { C, MAX_WIDTH } from '@/constants/palette';
 import { pushFavorite } from '@/services/sync';
 
@@ -599,8 +600,9 @@ useEffect(() => {
           <Text style={s.catatan}>
             Periksa kembali bacaan dengan sumber atau ustadz terpercaya.
           </Text>
-          <Text style={s.footer}>✦ ۞ ✦</Text>
         </View>
+
+        <FooterSholaty />
       </ScrollView>
     </SafeAreaView>
   );

@@ -31,9 +31,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-  };
+ const signOut = async () => {
+  const { error } = await supabase.auth.signOut();
+  setSession(null);
+  if (error) console.warn('signOut error:', error.message);
+};
 
   return (
     <AuthContext.Provider value={{ session, loading, signOut }}>

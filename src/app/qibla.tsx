@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import FooterSholaty from '../components/FooterSholaty';
 import QiblaMap from '../components/QiblaMap';
 import { useHeading } from '../hooks/use-heading';
 import { searchCity as cariKota, getUserLocation } from '../services/locationService';
@@ -472,10 +473,7 @@ export default function QiblaScreen() {
           <Text style={s.tips}>• Pastikan juga dengan arah kiblat masjid setempat.</Text>
         </View>
 
-        <View style={s.footer}>
-          <Text style={s.ornamen}>✦ ۞ ✦</Text>
-          <Text style={s.footerText}>Semoga ibadah kita diterima</Text>
-        </View>
+                <FooterSholaty />
       </ScrollView>
     </View>
   );

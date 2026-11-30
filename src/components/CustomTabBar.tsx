@@ -14,6 +14,8 @@ const WARNA = {
   aktif: '#1E8A5A',
     putih: '#FAF6EC',
   latar: '#FAF6EC',
+  emas: '#C9A24B',
+  emasMuda: '#E8D3A0',
 };
 
 const UKURAN = 46;
@@ -58,7 +60,7 @@ function ItemTab({
   });
   const latar = p.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(30,138,90,0)', 'rgba(30,138,90,1)'],
+    outputRange: ['rgba(201,162,75,0.15)', 'rgba(30,138,90,1)'],
   });
   const opasitasLabel = p.interpolate({
     inputRange: [0.5, 1],
@@ -88,8 +90,8 @@ function ItemTab({
         <Animated.View style={[styles.item, { width: lebar, backgroundColor: latar }]}>
           <Ionicons
             name={(fokus ? ikon.hidup : ikon.mati) as any}
-            size={23}
-            color={WARNA.putih}
+            size={22}
+            color={fokus ? WARNA.putih : WARNA.emasMuda}
           />
           <Animated.Text
             numberOfLines={1}
@@ -165,6 +167,8 @@ const styles = StyleSheet.create({
   item: {
     height: UKURAN,
     borderRadius: UKURAN / 2,
+    borderWidth: 1,
+    borderColor: WARNA.emas,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FooterSholaty from '@/components/FooterSholaty';
 import JadwalTab from '@/components/JadwalTab';
 import LuangTab from '@/components/LuangTab';
 import MasjidTab from '@/components/MasjidTab';
@@ -300,8 +301,9 @@ export default function JadwalScreen() {
             />
           )}
 
-          <Text style={s.footer}>✦ Semoga istiqomah ✦</Text>
         </View>
+
+        <FooterSholaty />
       </ScrollView>
     </SafeAreaView>
   );

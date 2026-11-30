@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 
+import FooterSholaty from '../components/FooterSholaty';
 import HeaderMasjid from '../components/HeaderMasjid';
 import { jadwalkanAdzan, siapkanAdzan } from '../services/adzanNotif';
 import { searchCity as cariKota, getUserLocation } from '../services/locationService';
@@ -430,6 +431,7 @@ export default function HomeScreen() {
           <Text style={styles.footerText}>
             Semoga hari ini penuh berkah
           </Text>
+          <FooterSholaty />
         </View>
       </ScrollView>
     </SafeAreaView>

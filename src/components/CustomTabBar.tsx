@@ -59,12 +59,12 @@ function ItemTab({
     backgroundColor: interpolateColor(
       progress.value,
       [0, 1],
-      ['rgba(244, 230, 193, 0.08)', C.greenLight],
+      ['rgba(255, 255, 255, 0.04)', C.greenLight],
     ),
     borderColor: interpolateColor(
       progress.value,
       [0, 1],
-      ['rgba(197, 155, 59, 0.25)', C.gold],
+      ['rgba(255, 255, 255, 0.0)', 'rgba(245, 231, 196, 0.55)'],
     ),
   }));
 
@@ -145,18 +145,16 @@ const styles = StyleSheet.create({
     backgroundColor: C.cream,
     paddingHorizontal: SPACE.md + 2,
     paddingTop: SPACE.sm,
-    borderTopWidth: 1,
-    borderTopColor: C.border,
   },
   bar: {
     width: '100%',
     maxWidth: MAX_WIDTH,
     alignSelf: 'center',
     backgroundColor: C.deep,
-    borderRadius: RADIUS.xl + 2,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: 'rgba(197, 155, 59, 0.35)',
-    padding: SPACE.sm,
+    borderColor: 'rgba(201, 162, 74, 0.28)',
+    padding: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -176,7 +174,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: C.white,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },

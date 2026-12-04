@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,11 +9,11 @@ import FooterSholaty from '@/components/FooterSholaty';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE, TYPE } from '@/constants/palette';
 import { useAuth } from '@/context/AuthContext';
 import {
-    CALC_METHODS,
-    DEFAULT_SETTINGS,
-    getSettings,
-    saveSettings,
-    type Settings,
+  CALC_METHODS,
+  DEFAULT_SETTINGS,
+  getSettings,
+  saveSettings,
+  type Settings,
 } from '@/services/settingsStore';
 import { loadJson, saveJson } from '@/services/storage';
 import { pullSettings, pushSettings } from '@/services/sync';
@@ -90,22 +89,12 @@ function Baris({
 /* ---------- Layar ---------- */
 
 export default function SettingsScreen() {
-  const db = useSQLiteContext();
 
   const { session, signOut } = useAuth();
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [sync, setSync] = useState<SyncState>('idle');
   const [info, setInfo] = useState('');
-  const [stat, setStat] = useState({ sholat: 0, favorit: 0 });
   const [bukaMetode, setBukaMetode] = useState(false);
-
-  const loadStat = useCallback(async () => {
-    const a = await db.getFirstAsync<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM prayer_logs WHERE is_completed = 1',
-    );
-    const b = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM favorites');
-    setStat({ sholat: a?.n ?? 0, favorit: b?.n ?? 0 });
-  }, [db]);
 
   useFocusEffect(
     useCallback(() => {
@@ -114,7 +103,6 @@ export default function SettingsScreen() {
       (async () => {
         const local = await getSettings();
         if (aktif) setSettings(local);
-        loadStat();
 
         const sudah = await loadJson<boolean>(KEY_SYNCED, false);
         if (sudah) return;
@@ -137,7 +125,7 @@ export default function SettingsScreen() {
       return () => {
         aktif = false;
       };
-    }, [loadStat]),
+    }, []),
   );
 
   async function pilihMetode(id: number) {
@@ -259,6 +247,24 @@ function konfirmasiKeluar() {
           {/* KARTU PROFIL */}
           <View style={s.profilLuar}>
             <View style={s.profil}>
+            {/* ORNAMEN ISLAMI */}
+<View pointerEvents="none" style={s.ornamenProfil}>
+  <View style={s.ornamenLingkaran} />
+  <View style={s.ornamenLingkaranDalam} />
+  <Ionicons
+    name="moon"
+    size={35}
+    color={C.goldSoft}
+    style={s.ornamenBulan}
+  />
+  <Ionicons
+    name="sparkles"
+    size={19}
+    color={C.gold}
+    style={s.ornamenKilau}
+  />
+  <Text style={s.ornamenBintang}>✦</Text>
+</View>
               {session ? (
                 <>
                   <View style={s.profilAtas}>
@@ -280,17 +286,6 @@ function konfirmasiKeluar() {
                     </View>
                   </View>
 
-                  <View style={s.ringkas}>
-                    <View style={s.ringkasItem}>
-                      <Text style={s.ringkasAngka}>{stat.sholat}</Text>
-                      <Text style={s.ringkasLabel}>Sholat tercatat</Text>
-                    </View>
-                    <View style={s.ringkasGaris} />
-                    <View style={s.ringkasItem}>
-                      <Text style={s.ringkasAngka}>{stat.favorit}</Text>
-                      <Text style={s.ringkasLabel}>Doa favorit</Text>
-                    </View>
-                  </View>
                 </>
               ) : (
                 <View style={{ alignItems: 'center' }}>
@@ -406,21 +401,6 @@ function konfirmasiKeluar() {
             {!!info && <Text style={s.info}>{info}</Text>}
           </Seksi>
 
-          {/* DATA */}
-          <Seksi judul="DATA">
-            <Baris
-              ikon="checkmark-done-outline"
-              judul="Sholat tercatat"
-              nilai={String(stat.sholat)}
-            />
-            <Baris
-              ikon="heart-outline"
-              judul="Doa favorit"
-              nilai={String(stat.favorit)}
-              terakhir
-            />
-          </Seksi>
-
           {/* TENTANG */}
           <Seksi judul="TENTANG">
             <Baris ikon="information-circle-outline" judul="Versi aplikasi" nilai={versi} />
@@ -534,23 +514,6 @@ const s = StyleSheet.create({
   },
   badgeAktifTeks: { fontSize: 11, fontWeight: '700', color: C.goldSoft },
 
-  ringkas: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACE.lg + 2,
-    paddingTop: SPACE.lg,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.18)',
-  },
-  ringkasItem: { flex: 1, alignItems: 'center' },
-  ringkasGaris: { width: 1, height: 34, backgroundColor: 'rgba(255,255,255,0.2)' },
-  ringkasAngka: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: C.white,
-    fontVariant: ['tabular-nums'],
-  },
-  ringkasLabel: { fontSize: 11.5, color: C.goldSoft, fontWeight: '600', marginTop: 2 },
 
   tombolMasuk: {
     flexDirection: 'row',
@@ -699,4 +662,54 @@ const s = StyleSheet.create({
     ...SHADOW.card,
   },
   tombolKeluarTeks: { color: C.danger, fontWeight: '800', fontSize: 15 },
+/* Ornamen Islami Kartu Profil */
+ornamenProfil: {
+  position: 'absolute',
+  right: 8,
+  bottom: 8,
+  width: 85,
+  height: 85,
+  alignItems: 'center',
+  justifyContent: 'center',
+  opacity: 0.22,
+},
+
+ornamenLingkaran: {
+  position: 'absolute',
+  width: 78,
+  height: 78,
+  borderRadius: 39,
+  borderWidth: 1.5,
+  borderColor: C.goldSoft,
+},
+
+ornamenLingkaranDalam: {
+  position: 'absolute',
+  width: 61,
+  height: 61,
+  borderRadius: 31,
+  borderWidth: 1,
+  borderColor: C.gold,
+},
+
+ornamenBulan: {
+  position: 'absolute',
+  right: 15,
+  top: 13,
+},
+
+ornamenKilau: {
+  position: 'absolute',
+  left: 10,
+  bottom: 15,
+},
+
+ornamenBintang: {
+  position: 'absolute',
+  top: 5,
+  left: 12,
+  color: C.goldSoft,
+  fontSize: 13,
+},
+
 });

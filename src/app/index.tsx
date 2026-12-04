@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 
+import FooterSholaty from '../components/FooterSholaty';
 import HeaderMasjid from '../components/HeaderMasjid';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE, TYPE } from '../constants/palette';
 import { jadwalkanAdzan, siapkanAdzan } from '../services/adzanNotif';
@@ -440,16 +441,8 @@ export default function HomeScreen() {
             );
           })}
 
-          {/* FOOTER */}
-          <View style={styles.footer}>
-            <Text style={styles.ornamen}>✦ ۞ ✦</Text>
-            <Text style={styles.footerArab}>
-              إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا
-            </Text>
-            <Text style={styles.footerText}>
-              Semoga hari ini penuh berkah
-            </Text>
-          </View>
+          {/* FOOTER SHOLATY */}
+<FooterSholaty />
         </View>
       </ScrollView>
     </SafeAreaView>

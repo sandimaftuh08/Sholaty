@@ -1,17 +1,18 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    ImageBackground,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    Vibration,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  ImageBackground,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Vibration,
+  View,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -381,7 +382,10 @@ export default function QiblaScreen() {
                 {loading ? (
                   <ActivityIndicator color={C.white} />
                 ) : (
-                  <Text style={s.teksTombol}>📍 Lokasi Saya</Text>
+                  <View style={s.isiTombolLokasi}>
+  <Ionicons name="locate" size={21} color={C.white} />
+  <Text style={s.teksTombol}>Lokasi Saya</Text>
+</View>
                 )}
               </TouchableOpacity>
             </View>
@@ -671,4 +675,11 @@ const s = StyleSheet.create({
   },
   petaKosongTeks: { color: C.muted, fontSize: 13 },
   tips: { color: C.text, fontSize: 13.5, lineHeight: 21, marginTop: 4 },
+isiTombolLokasi: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 9,
+},
+
 });

@@ -17,7 +17,6 @@ import { gaya, warna } from '../components/authStyles';
 import { supabase } from '../lib/supabase';
 
 export default function LoginScreen() {
-  console.log('LoginScreen dirender');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [lihatPassword, setLihatPassword] = useState(false);
@@ -67,68 +66,76 @@ export default function LoginScreen() {
         contentContainerStyle={gaya.isi}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={gaya.judul}>Sholaty</Text>
-        <Text style={gaya.subjudul}>Masuk ke akun Anda</Text>
+        <View style={gaya.kartu}>
+          <View style={gaya.ornamenBaris}>
+            <View style={gaya.ornamenGaris} />
+            <Text style={gaya.ornamenSimbol}>✦ ۞ ✦</Text>
+            <View style={gaya.ornamenGaris} />
+          </View>
 
-        <Text style={gaya.label}>Email</Text>
-        <TextInput
-          style={gaya.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="nama@email.com"
-          placeholderTextColor="rgba(255,255,255,0.4)"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-        />
+          <Text style={gaya.judul}>Sholaty</Text>
+          <Text style={gaya.subjudul}>Masuk ke akun Anda</Text>
 
-        <Text style={gaya.label}>Kata sandi</Text>
-
-        <View style={gaya.barisPassword}>
+          <Text style={gaya.label}>Email</Text>
           <TextInput
-            style={[gaya.input, { paddingRight: 44 }]}
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Kata sandi"
-            placeholderTextColor="rgba(255,255,255,0.4)"
-            secureTextEntry={!lihatPassword}
+            style={gaya.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder="nama@email.com"
+            placeholderTextColor="rgba(244,230,193,0.45)"
+            keyboardType="email-address"
             autoCapitalize="none"
-            onSubmitEditing={masuk}
+            autoComplete="email"
           />
 
-          <TouchableOpacity
-            style={gaya.mata}
-            onPress={() => setLihatPassword(!lihatPassword)}
-          >
-            <Ionicons
-              name={lihatPassword ? 'eye-off' : 'eye'}
-              size={20}
-              color={warna.emasMuda}
+          <Text style={gaya.label}>Kata sandi</Text>
+
+          <View style={gaya.barisPassword}>
+            <TextInput
+              style={[gaya.input, { paddingRight: 50 }]}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Kata sandi"
+              placeholderTextColor="rgba(244,230,193,0.45)"
+              secureTextEntry={!lihatPassword}
+              autoCapitalize="none"
+              onSubmitEditing={masuk}
             />
-          </TouchableOpacity>
-        </View>
 
-        {!!error && (
-          <Text style={gaya.pesanError}>{error}</Text>
-        )}
+            <TouchableOpacity
+              style={gaya.mata}
+              onPress={() => setLihatPassword(!lihatPassword)}
+            >
+              <Ionicons
+                name={lihatPassword ? 'eye-off' : 'eye'}
+                size={20}
+                color={warna.emasMuda}
+              />
+            </TouchableOpacity>
+          </View>
 
-        <TouchableOpacity
-          style={gaya.tombol}
-          onPress={masuk}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color={warna.langit} />
-          ) : (
-            <Text style={gaya.tombolTeks}>Masuk</Text>
+          {!!error && (
+            <Text style={gaya.pesanError}>{error}</Text>
           )}
-        </TouchableOpacity>
 
-        <View style={gaya.barisBawah}>
-          <Text style={gaya.teksBawah}>Belum punya akun? </Text>
-          <Link href="/daftar" style={gaya.tautan}>
-            Daftar
-          </Link>
+          <TouchableOpacity
+            style={gaya.tombol}
+            onPress={masuk}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color={warna.langit} />
+            ) : (
+              <Text style={gaya.tombolTeks}>Masuk</Text>
+            )}
+          </TouchableOpacity>
+
+          <View style={gaya.barisBawah}>
+            <Text style={gaya.teksBawah}>Belum punya akun? </Text>
+            <Link href="/daftar" style={gaya.tautan}>
+              Daftar
+            </Link>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

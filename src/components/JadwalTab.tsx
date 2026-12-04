@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { C } from '@/constants/palette';
+import { C, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { g } from '@/constants/sunnahStyles';
 import { fardhuList, fm, type Sunnah, type Times } from '@/services/prayerTimes';
 
@@ -34,6 +34,8 @@ function pilihIkon(nama: string): NamaIkon {
 export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Props) {
   const jumlah = sunnah.filter((x) => done[x.key]).length;
   const persen = sunnah.length ? (jumlah / sunnah.length) * 100 : 0;
+  const fardhu = fardhuList(times);
+  const nextFardhu = fardhu.find((f) => f.t > nowMin)?.nama ?? fardhu[0]?.nama;
 
   return (
     <>
@@ -67,7 +69,7 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
                 selesai && s.kartuSelesai,
                 aktifSedang && g.barisSedang,
                 aktifSedang && s.kartuSedang,
-                pressed && { opacity: 0.88, transform: [{ scale: 0.99 }] },
+                pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
               ]}>
               {/* garis aksen di kiri */}
               {(selesai || aktifSedang) && (
@@ -81,7 +83,7 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
                 <View style={[g.lingkaran, s.ikonBulat, selesai && { backgroundColor: C.green }]}>
                   <MaterialCommunityIcons
                     name={pilihIkon(p.nama)}
-                    size={26}
+                    size={24}
                     color={selesai ? C.goldSoft : C.green}
                   />
                 </View>
@@ -109,8 +111,8 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
                     </Text>
                   </View>
                   <View style={[s.chip, s.chipEmas]}>
-                    <MaterialCommunityIcons name="hands-pray" size={13} color="#8A6D1F" />
-                    <Text style={[s.chipTeks, { color: '#8A6D1F' }]}>{p.rakaat}</Text>
+                    <MaterialCommunityIcons name="hands-pray" size={13} color={C.goldDark} />
+                    <Text style={[s.chipTeks, { color: C.goldDark }]}>{p.rakaat}</Text>
                   </View>
                 </View>
 
@@ -120,7 +122,7 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
               </View>
 
               <View style={[g.centang, s.centang, selesai && g.centangAktif]}>
-                {selesai && <MaterialCommunityIcons name="check" size={18} color="#FFFFFF" />}
+                {selesai && <MaterialCommunityIcons name="check" size={18} color={C.white} />}
               </View>
             </Pressable>
           );
@@ -129,12 +131,15 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
       <View style={g.kartu}>
         <Text style={g.judulKartu}>Waktu sholat fardhu</Text>
         <View style={s.fardhuRow}>
-          {fardhuList(times).map((f) => (
-            <View key={f.nama} style={s.fardhuItem}>
-              <Text style={s.fardhuNama}>{f.nama}</Text>
-              <Text style={s.fardhuJam}>{fm(f.t)}</Text>
-            </View>
-          ))}
+          {fardhu.map((f) => {
+            const aktif = f.nama === nextFardhu;
+            return (
+              <View key={f.nama} style={[s.fardhuItem, aktif && s.fardhuItemAktif]}>
+                <Text style={[s.fardhuNama, aktif && s.fardhuNamaAktif]}>{f.nama}</Text>
+                <Text style={[s.fardhuJam, aktif && s.fardhuJamAktif]}>{fm(f.t)}</Text>
+              </View>
+            );
+          })}
         </View>
         <Text style={g.catatan}>
           Metode Kemenag RI (via Aladhan), menyesuaikan lokasi Anda. Ketuk sholat sunah untuk
@@ -148,72 +153,72 @@ export default function JadwalTab({ times, sunnah, done, nowMin, onToggle }: Pro
 const s = StyleSheet.create({
   /* progres */
   progresLuar: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#EADFC4',
-    marginHorizontal: 20,
-    marginTop: 4,
-    marginBottom: 2,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: C.creamDeep,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.xs,
+    marginBottom: SPACE.md,
     overflow: 'hidden',
   },
-  progresIsi: { height: 6, borderRadius: 3, backgroundColor: C.green },
+  progresIsi: { height: 7, borderRadius: 4, backgroundColor: C.green },
 
   /* kartu */
   kartu: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 22,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
+    gap: SPACE.md,
+    borderRadius: RADIUS.lg - 2,
+    paddingVertical: SPACE.md + 2,
+    paddingHorizontal: SPACE.md + 2,
     overflow: 'hidden',
-    elevation: 3,
-    shadowColor: '#0B3D2E',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
+    ...SHADOW.card,
   },
-  kartuSelesai: { backgroundColor: '#E3EEE7' },
+  kartuSelesai: { backgroundColor: C.greenSoft },
   kartuSedang: {
-    backgroundColor: '#FFFBEF',
+    backgroundColor: '#FFFDF5',
     borderColor: C.gold,
     borderWidth: 1.5,
-    shadowColor: C.gold,
-    shadowOpacity: 0.35,
-    elevation: 5,
+    ...SHADOW.elevated,
   },
   aksen: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
 
   /* ikon */
   cincin: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     borderWidth: 1.5,
-    borderColor: '#E8D3A0',
+    borderColor: C.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cincinSelesai: { borderColor: C.gold },
-  ikonBulat: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#E6F0EA' },
+  ikonBulat: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: C.greenSoft,
+    marginRight: 0,
+  },
 
   /* teks */
-  nama: { fontSize: 17 },
-  arab: { color: '#A8852F', fontSize: 15, marginTop: 1 },
-  ket: { marginTop: 8 },
+  nama: { fontSize: 16.5 },
+  arab: { color: C.goldDark, fontSize: 15, marginTop: 2 },
+  ket: { marginTop: SPACE.sm },
 
-  chipBaris: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  chipBaris: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: SPACE.sm },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#E6F0EA',
+    borderRadius: RADIUS.sm,
+    backgroundColor: C.greenSoft,
   },
-  chipEmas: { backgroundColor: '#F6ECD0' },
-  chipTeks: { fontSize: 11, fontWeight: '700', color: C.green },
+  chipEmas: { backgroundColor: C.goldTint },
+  chipTeks: { fontSize: 11.5, fontWeight: '700', color: C.green },
 
   /* lencana "sekarang" */
   pill: {
@@ -223,17 +228,44 @@ const s = StyleSheet.create({
     backgroundColor: C.green,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: RADIUS.pill,
   },
-  titikPill: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#3FD28A' },
-  pillTeks: { color: '#FFFFFF', fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
+  titikPill: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#4EE198' },
+  pillTeks: { color: C.white, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
 
   /* centang */
   centang: { width: 34, height: 34, borderRadius: 17 },
 
   /* fardhu */
-  fardhuRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
-  fardhuItem: { alignItems: 'center', flex: 1 },
-  fardhuNama: { fontSize: 11, color: C.muted, fontWeight: '600' },
-  fardhuJam: { fontSize: 14, color: C.green, fontWeight: '800', marginTop: 4 },
+  fardhuRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACE.sm,
+    marginTop: SPACE.md + 2,
+  },
+  fardhuItem: {
+    alignItems: 'center',
+    flex: 1,
+    minWidth: 56,
+    paddingVertical: SPACE.sm + 2,
+    paddingHorizontal: SPACE.xs,
+    borderRadius: RADIUS.sm,
+    backgroundColor: C.cream,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  fardhuItemAktif: {
+    backgroundColor: C.green,
+    borderColor: C.gold,
+  },
+  fardhuNama: { fontSize: 11, color: C.muted, fontWeight: '700' },
+  fardhuNamaAktif: { color: C.white },
+  fardhuJam: {
+    fontSize: 14,
+    color: C.green,
+    fontWeight: '800',
+    marginTop: 4,
+    fontVariant: ['tabular-nums'],
+  },
+  fardhuJamAktif: { color: C.goldSoft },
 });

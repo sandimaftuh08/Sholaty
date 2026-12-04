@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 
 import HeaderMasjid from '../components/HeaderMasjid';
+import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE, TYPE } from '../constants/palette';
 import { jadwalkanAdzan, siapkanAdzan } from '../services/adzanNotif';
 import { searchCity as cariKota, getUserLocation } from '../services/locationService';
 import {
@@ -31,19 +32,6 @@ const daftarSholat = [
   { nama: 'Maghrib', arab: 'المغرب', key: 'Maghrib', ikon: 'cloudy-night' },
   { nama: 'Isya', arab: 'العشاء', key: 'Isha', ikon: 'moon' },
 ] as const;
-
-const WARNA = {
-  hijauTua: '#0B3D2E',
-  hijau: '#14573F',
-  hijauMuda: '#E6F0EA',
-  emas: '#C9A24B',
-  emasMuda: '#E8D3A0',
-  krem: '#FAF6EC',
-  putih: '#FFFFFF',
-  teks: '#12352A',
-  teksLembut: '#5F7A6E',
-  error: '#B3382C',
-};
 
 // "04:32" atau "04:32 (WIB)" -> menit sejak tengah malam
 function keMenit(jam?: string | null): number | null {
@@ -200,236 +188,268 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar barStyle="light-content" />
       <ScrollView
-        style={{ backgroundColor: WARNA.krem }}
+        style={{ backgroundColor: C.cream }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-                {/* HEADER */}
+        {/* HEADER */}
         <HeaderMasjid tanggal={tanggal} />
 
-        {/* KARTU UTAMA */}
-        <View style={styles.kartuUtamaLuar}>
-          <View style={styles.kartuUtama}>
-            <Text style={styles.ornamenKecil}>۞</Text>
-            <Text style={styles.label}>SHOLAT BERIKUTNYA</Text>
+        <View style={styles.body}>
+          {/* KARTU UTAMA */}
+          <View style={styles.kartuUtamaLuar}>
+            <View style={styles.kartuUtama}>
+              <Text style={styles.ornamenKecil}>۞</Text>
+              <Text style={styles.label}>SHOLAT BERIKUTNYA</Text>
 
-            <Text style={styles.namaSholat}>
-              {berikutnya ? berikutnya.nama : '—'}
-            </Text>
-            <Text style={styles.namaArab}>
-              {berikutnya ? berikutnya.arab : ''}
-            </Text>
+              <Text style={styles.namaSholat}>
+                {berikutnya ? berikutnya.nama : '—'}
+              </Text>
+              {!!berikutnya?.arab && (
+                <Text style={styles.namaArab}>{berikutnya.arab}</Text>
+              )}
 
-            <Text style={styles.waktuBesar}>
-              {berikutnya
-                ? prayerTimes?.[berikutnya.key]?.slice(0, 5) || '--:--'
-                : '--:--'}
-            </Text>
+              <Text style={styles.waktuBesar}>
+                {berikutnya
+                  ? prayerTimes?.[berikutnya.key]?.slice(0, 5) || '--:--'
+                  : '--:--'}
+              </Text>
 
-            <View style={styles.pil}>
-              <Text style={styles.pilTeks}>
-                {berikutnya ? berikutnya.teks : 'Memuat jadwal...'}
+              <View style={styles.pil}>
+                <View style={styles.pilDot} />
+                <Text style={styles.pilTeks}>
+                  {berikutnya ? berikutnya.teks : 'Memuat jadwal...'}
+                </Text>
+              </View>
+
+              <View style={styles.kotaBadge}>
+                <Ionicons name="location-outline" size={14} color={C.goldSoft} />
+                <Text style={styles.kotaKartu} numberOfLines={1}>
+                  {city}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* PENAWARAN LOGIN */}
+          {!session && (
+            <View style={styles.kartuLogin}>
+              <View style={styles.barisLogin}>
+                <View style={styles.ikonLogin}>
+                  <Ionicons
+                    name="person-circle-outline"
+                    size={26}
+                    color={C.goldSoft}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.judulLogin}>
+                    Bergabung dengan Sholaty
+                  </Text>
+                  <Text style={styles.subLogin}>
+                    Login untuk menikmati pengalaman Sholaty lebih lengkap.
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.tombolLogin}
+                onPress={() => router.push('/login')}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.teksTombolLogin}>
+                  Login / Daftar
+                </Text>
+                <Ionicons
+                  name="arrow-forward"
+                  size={17}
+                  color={C.deep}
+                />
+              </TouchableOpacity>
+
+              <Text style={styles.catatanLogin}>
+                Belum ingin login? Tetap gunakan Sholaty seperti biasa.
               </Text>
             </View>
-
-            <Text style={styles.kotaKartu}>📍 {city}</Text>
-          </View>
-        </View>
-
-
-{/* PENAWARAN LOGIN */}
-{!session && (
-  <View style={styles.kartuLogin}>
-    <View style={styles.barisLogin}>
-      <View style={styles.ikonLogin}>
-        <Ionicons
-          name="person-circle-outline"
-          size={32}
-          color={WARNA.emasMuda}
-        />
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <Text style={styles.judulLogin}>
-          Bergabung dengan Sholaty
-        </Text>
-        <Text style={styles.subLogin}>
-          Login untuk menikmati pengalaman Sholaty lebih lengkap.
-        </Text>
-      </View>
-    </View>
-
-    <TouchableOpacity
-      style={styles.tombolLogin}
-     onPress={() => router.push('/login')}
-      activeOpacity={0.85}
-    >
-      <Text style={styles.teksTombolLogin}>
-        Login / Daftar
-      </Text>
-      <Ionicons
-        name="arrow-forward"
-        size={18}
-        color={WARNA.hijauTua}
-      />
-    </TouchableOpacity>
-
-    <Text style={styles.catatanLogin}>
-      Belum ingin login? Tetap gunakan Sholaty seperti biasa.
-    </Text>
-  </View>
-)}
-
-
-        {/* PENCARIAN LOKASI */}
-        <View style={styles.kartuLokasi}>
-          <Text style={styles.judulLokasi}>Lokasi Jadwal Salat</Text>
-          <Text style={styles.lokasiAktif}>Saat ini: {city}</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Cari kota atau kabupaten..."
-            placeholderTextColor="#8AA398"
-            value={searchCity}
-            onChangeText={setSearchCity}
-            onSubmitEditing={handleSearch}
-            returnKeyType="search"
-          />
-
-          <TouchableOpacity
-            style={styles.tombolCari}
-            onPress={handleSearch}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.teksTombol}>Cari Lokasi</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.tombolGPS}
-            onPress={handleGPS}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.teksTombolGPS}>
-              📍 Gunakan Lokasi Saya (GPS)
-            </Text>
-          </TouchableOpacity>
-
-          {loading && (
-            <ActivityIndicator
-              size="large"
-              color={WARNA.hijau}
-              style={{ marginTop: 15 }}
-            />
           )}
 
-          {!!error && <Text style={styles.error}>{error}</Text>}
-        </View>
-
-        {/* IBADAH DI SEKITAR ANDA */}
-        <View style={styles.judulBaris}>
-          <View style={styles.garisJudul} />
-          <Text style={styles.judul}>Ibadah di sekitar Anda</Text>
-          <View style={styles.garisJudul} />
-        </View>
-
-                <View style={styles.terdekatRow}>
-          <TouchableOpacity
-            style={styles.terdekatKartu}
-            onPress={() => cariDiGoogleMaps('masjid terdekat')}
-            activeOpacity={0.9}
-          >
-            <ImageBackground
-              source={require('../../assets/images/masjid.jpg')}
-              style={styles.terdekatFoto}
-            >
-              <View style={styles.terdekatOverlay} />
-            </ImageBackground>
-
-            <View style={styles.terdekatIsi}>
-              <View style={styles.terdekatIkon}>
-                <Ionicons name="business" size={24} color={WARNA.emasMuda} />
+          {/* PENCARIAN LOKASI */}
+          <View style={styles.kartuLokasi}>
+            <View style={styles.lokasiHeader}>
+              <View style={styles.lokasiIkonWrap}>
+                <Ionicons name="compass-outline" size={20} color={C.green} />
               </View>
-              <Text style={styles.terdekatJudul}>{'Masjid\nterdekat'}</Text>
-              <View style={styles.terdekatFoot}>
-                <Text style={styles.terdekatSub}>Google Maps</Text>
-                <Ionicons name="arrow-forward-circle" size={24} color={WARNA.emas} />
-              </View>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.terdekatKartu}
-            onPress={() => cariDiGoogleMaps('musholla terdekat')}
-            activeOpacity={0.9}
-          >
-            <ImageBackground
-                            source={require('../../assets/images/mushola.jpg')}
-              style={styles.terdekatFoto}
-            >
-              <View style={styles.terdekatOverlay} />
-            </ImageBackground>
-
-            <View style={styles.terdekatIsi}>
-              <View style={styles.terdekatIkon}>
-                <Ionicons name="moon" size={24} color={WARNA.emasMuda} />
-              </View>
-              <Text style={styles.terdekatJudul}>{'Musola\nterdekat'}</Text>
-              <View style={styles.terdekatFoot}>
-                <Text style={styles.terdekatSub}>Google Maps</Text>
-                <Ionicons name="arrow-forward-circle" size={24} color={WARNA.emas} />
-              </View>
-            </View>
-          </TouchableOpacity>
-        </View>
-          
-        {/* DAFTAR JADWAL */}
-        <View style={styles.judulBaris}>
-          <View style={styles.garisJudul} />
-          <Text style={styles.judul}>Jadwal Sholat Hari Ini</Text>
-          <View style={styles.garisJudul} />
-        </View>
-
-        {daftarSholat.map((item) => {
-          const aktif = berikutnya?.key === item.key;
-          return (
-            <View
-              style={[styles.kartuSholat, aktif && styles.kartuSholatAktif]}
-              key={item.nama}
-            >
-              <View style={[styles.lingkaran, aktif && styles.lingkaranAktif]}>
-                <Ionicons
-                name={item.ikon}
-                     size={24}
-                 color={aktif ? WARNA.emasMuda : WARNA.hijau}
-                    />
-              </View>
-
               <View style={{ flex: 1 }}>
-                <Text style={[styles.namaKecil, aktif && styles.teksAktif]}>
-                  {item.nama}
-                </Text>
-                <Text style={[styles.arabKecil, aktif && styles.arabAktif]}>
-                  {item.arab}
+                <Text style={styles.judulLokasi}>Lokasi Jadwal Salat</Text>
+                <Text style={styles.lokasiAktif} numberOfLines={1}>
+                  Saat ini: {city}
                 </Text>
               </View>
-
-              <Text style={[styles.jam, aktif && styles.jamAktif]}>
-                {prayerTimes?.[item.key]?.slice(0, 5) || '--:--'}
-              </Text>
             </View>
-          );
-        })}
 
-        {/* FOOTER */}
-        <View style={styles.footer}>
-          <Text style={styles.ornamen}>✦ ۞ ✦</Text>
-          <Text style={styles.footerArab}>
-            إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا
-          </Text>
-          <Text style={styles.footerText}>
-            Semoga hari ini penuh berkah
-          </Text>
+            <View style={styles.inputWrap}>
+              <Ionicons name="search-outline" size={18} color={C.muted} />
+              <TextInput
+                style={styles.input}
+                placeholder="Cari kota atau kabupaten..."
+                placeholderTextColor={C.placeholder}
+                value={searchCity}
+                onChangeText={setSearchCity}
+                onSubmitEditing={handleSearch}
+                returnKeyType="search"
+              />
+            </View>
+
+            <TouchableOpacity
+              style={styles.tombolCari}
+              onPress={handleSearch}
+              disabled={loading}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="search" size={17} color={C.white} />
+              <Text style={styles.teksTombol}>Cari Lokasi</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.tombolGPS}
+              onPress={handleGPS}
+              disabled={loading}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="locate-outline" size={18} color={C.green} />
+              <Text style={styles.teksTombolGPS}>
+                Gunakan Lokasi Saya (GPS)
+              </Text>
+            </TouchableOpacity>
+
+            {loading && (
+              <View style={styles.loadingWrap}>
+                <ActivityIndicator size="small" color={C.green} />
+                <Text style={styles.loadingText}>Memuat jadwal salat...</Text>
+              </View>
+            )}
+
+            {!!error && (
+              <View style={styles.errorBox}>
+                <Ionicons name="alert-circle-outline" size={18} color={C.danger} />
+                <Text style={styles.error}>{error}</Text>
+              </View>
+            )}
+          </View>
+
+          {/* IBADAH DI SEKITAR ANDA */}
+          <View style={styles.judulBaris}>
+            <View style={styles.garisJudul} />
+            <Text style={styles.judul}>Ibadah di sekitar Anda</Text>
+            <View style={styles.garisJudul} />
+          </View>
+
+          <View style={styles.terdekatRow}>
+            <TouchableOpacity
+              style={styles.terdekatKartu}
+              onPress={() => cariDiGoogleMaps('masjid terdekat')}
+              activeOpacity={0.9}
+            >
+              <ImageBackground
+                source={require('../../assets/images/masjid.jpg')}
+                style={styles.terdekatFoto}
+              >
+                <View style={styles.terdekatOverlay} />
+              </ImageBackground>
+
+              <View style={styles.terdekatIsi}>
+                <View style={styles.terdekatIkon}>
+                  <Ionicons name="business" size={22} color={C.goldSoft} />
+                </View>
+                <Text style={styles.terdekatJudul}>{'Masjid\nterdekat'}</Text>
+                <View style={styles.terdekatFoot}>
+                  <Text style={styles.terdekatSub}>Google Maps</Text>
+                  <Ionicons name="arrow-forward-circle" size={22} color={C.gold} />
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.terdekatKartu}
+              onPress={() => cariDiGoogleMaps('musholla terdekat')}
+              activeOpacity={0.9}
+            >
+              <ImageBackground
+                source={require('../../assets/images/mushola.jpg')}
+                style={styles.terdekatFoto}
+              >
+                <View style={styles.terdekatOverlay} />
+              </ImageBackground>
+
+              <View style={styles.terdekatIsi}>
+                <View style={styles.terdekatIkon}>
+                  <Ionicons name="moon" size={22} color={C.goldSoft} />
+                </View>
+                <Text style={styles.terdekatJudul}>{'Musola\nterdekat'}</Text>
+                <View style={styles.terdekatFoot}>
+                  <Text style={styles.terdekatSub}>Google Maps</Text>
+                  <Ionicons name="arrow-forward-circle" size={22} color={C.gold} />
+                </View>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          {/* DAFTAR JADWAL */}
+          <View style={styles.judulBaris}>
+            <View style={styles.garisJudul} />
+            <Text style={styles.judul}>Jadwal Sholat Hari Ini</Text>
+            <View style={styles.garisJudul} />
+          </View>
+
+          {daftarSholat.map((item) => {
+            const aktif = berikutnya?.key === item.key;
+            return (
+              <View
+                style={[styles.kartuSholat, aktif && styles.kartuSholatAktif]}
+                key={item.nama}
+              >
+                <View style={[styles.lingkaran, aktif && styles.lingkaranAktif]}>
+                  <Ionicons
+                    name={item.ikon}
+                    size={22}
+                    color={aktif ? C.goldSoft : C.green}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <View style={styles.namaRow}>
+                    <Text style={[styles.namaKecil, aktif && styles.teksAktif]}>
+                      {item.nama}
+                    </Text>
+                    {aktif && (
+                      <View style={styles.badgeBerikutnya}>
+                        <Text style={styles.badgeBerikutnyaTeks}>BERIKUTNYA</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={[styles.arabKecil, aktif && styles.arabAktif]}>
+                    {item.arab}
+                  </Text>
+                </View>
+
+                <Text style={[styles.jam, aktif && styles.jamAktif]}>
+                  {prayerTimes?.[item.key]?.slice(0, 5) || '--:--'}
+                </Text>
+              </View>
+            );
+          })}
+
+          {/* FOOTER */}
+          <View style={styles.footer}>
+            <Text style={styles.ornamen}>✦ ۞ ✦</Text>
+            <Text style={styles.footerArab}>
+              إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا
+            </Text>
+            <Text style={styles.footerText}>
+              Semoga hari ini penuh berkah
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -439,416 +459,463 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: WARNA.hijauTua,
+    backgroundColor: C.deep,
   },
-
-  /* Header */
-  header: {
-    backgroundColor: WARNA.hijauTua,
-    paddingTop: 22,
-    paddingBottom: 80,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
-  },
-  bismillah: {
-    fontSize: 22,
-    color: WARNA.emasMuda,
-    textAlign: 'center',
-  },
-  ornamenBaris: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 12,
-    width: '60%',
-  },
-  garisEmas: {
-    flex: 1,
-    height: 1,
-    backgroundColor: WARNA.emas,
-    opacity: 0.6,
-  },
-  ornamen: {
-    color: WARNA.emas,
-    marginHorizontal: 10,
-    fontSize: 14,
-  },
-  logo: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: WARNA.putih,
-    letterSpacing: 3,
-    marginTop: 14,
-  },
-  sapaan: {
-    fontSize: 16,
-    color: WARNA.emasMuda,
-    marginTop: 14,
-    fontWeight: '600',
-  },
-  subsapaan: {
-    color: '#BFD6CB',
-    marginTop: 4,
-    fontSize: 14,
-  },
-  tanggal: {
-    color: '#9DBBAD',
-    marginTop: 10,
-    fontSize: 12,
-    letterSpacing: 0.5,
+  body: {
+    width: '100%',
+    maxWidth: MAX_WIDTH,
+    alignSelf: 'center',
+    paddingBottom: SPACE.lg,
   },
 
   /* Kartu utama */
   kartuUtamaLuar: {
-    marginHorizontal: 20,
-    marginTop: -56,
-    padding: 3,
-    borderRadius: 30,
-    backgroundColor: WARNA.emas,
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: -62,
+    padding: 2.5,
+    borderRadius: RADIUS.xl,
+    backgroundColor: C.gold,
+    ...SHADOW.elevated,
   },
   kartuUtama: {
-    backgroundColor: WARNA.hijau,
-    paddingVertical: 24,
-    paddingHorizontal: 20,
-    borderRadius: 27,
+    backgroundColor: C.green,
+    paddingVertical: SPACE.xl,
+    paddingHorizontal: SPACE.xl,
+    borderRadius: RADIUS.xl - 2,
     alignItems: 'center',
   },
   ornamenKecil: {
-    fontSize: 26,
-    color: WARNA.emas,
+    fontSize: 24,
+    color: C.goldSoft,
   },
   label: {
-    fontSize: 11,
-    color: WARNA.emasMuda,
-    fontWeight: '700',
-    letterSpacing: 2.5,
-    marginTop: 6,
+    ...TYPE.label,
+    color: C.goldSoft,
+    letterSpacing: 2.4,
+    marginTop: SPACE.xs + 2,
   },
   namaSholat: {
-    fontSize: 26,
-    color: WARNA.putih,
-    fontWeight: '700',
-    marginTop: 12,
+    fontSize: 28,
+    color: C.white,
+    fontWeight: '800',
+    marginTop: SPACE.sm + 2,
+    letterSpacing: 0.3,
   },
   namaArab: {
     fontSize: 20,
-    color: WARNA.emasMuda,
+    color: C.goldSoft,
     marginTop: 2,
   },
   waktuBesar: {
-    fontSize: 54,
+    fontSize: 52,
     fontWeight: '800',
-    color: WARNA.putih,
-    marginTop: 6,
+    color: C.white,
+    marginTop: SPACE.xs + 2,
     letterSpacing: 2,
+    fontVariant: ['tabular-nums'],
   },
   pil: {
-    backgroundColor: 'rgba(201,162,75,0.2)',
-    borderColor: WARNA.emas,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.sm,
+    backgroundColor: 'rgba(197,155,59,0.18)',
+    borderColor: 'rgba(244,230,193,0.45)',
     borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 10,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm - 1,
+    borderRadius: RADIUS.pill,
+    marginTop: SPACE.sm + 2,
+  },
+  pilDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#4EE198',
   },
   pilTeks: {
-    color: WARNA.emasMuda,
+    color: C.goldSoft,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  kotaBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: SPACE.md + 2,
+    paddingHorizontal: SPACE.md,
+    paddingVertical: SPACE.xs + 1,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(7,46,34,0.35)',
+    maxWidth: '90%',
+  },
+  kotaKartu: {
+    color: C.onDarkMuted,
     fontSize: 13,
     fontWeight: '600',
   },
-  kotaKartu: {
-    color: '#BFD6CB',
-    marginTop: 14,
-    fontSize: 20,
+
+  /* Kartu Login */
+  kartuLogin: {
+    backgroundColor: C.deep,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.lg,
+    padding: SPACE.lg + SPACE.xs,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(197, 155, 59, 0.55)',
+    ...SHADOW.card,
+  },
+  barisLogin: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.md,
+  },
+  ikonLogin: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: C.green,
+    borderWidth: 1,
+    borderColor: 'rgba(244,230,193,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  judulLogin: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  subLogin: {
+    color: C.onDarkMuted,
+    fontSize: 12.5,
+    marginTop: 3,
+    lineHeight: 18,
+  },
+  tombolLogin: {
+    backgroundColor: C.goldSoft,
+    minHeight: 46,
+    paddingVertical: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    borderRadius: RADIUS.sm + 2,
+    marginTop: SPACE.md + 2,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: SPACE.sm,
+  },
+  teksTombolLogin: {
+    color: C.deep,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  catatanLogin: {
+    color: C.onDarkMuted,
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: SPACE.sm + 2,
+    opacity: 0.85,
   },
 
   /* Lokasi */
   kartuLokasi: {
-    backgroundColor: WARNA.putih,
-    marginHorizontal: 20,
-    marginTop: 20,
-    padding: 18,
-    borderRadius: 22,
+    backgroundColor: C.card,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.lg,
+    padding: SPACE.lg + SPACE.xs,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: WARNA.emasMuda,
-    elevation: 2,
+    borderColor: C.border,
+    ...SHADOW.card,
+  },
+  lokasiHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.md,
+    marginBottom: SPACE.md + 2,
+  },
+  lokasiIkonWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: C.greenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   judulLokasi: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: WARNA.teks,
+    ...TYPE.h3,
+    color: C.text,
   },
   lokasiAktif: {
-    fontSize: 13,
-    color: WARNA.teksLembut,
-    marginTop: 4,
-    marginBottom: 12,
+    ...TYPE.caption,
+    color: C.muted,
+    marginTop: 2,
+  },
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.sm + 2,
+    backgroundColor: C.cream,
+    borderWidth: 1,
+    borderColor: C.borderStrong,
+    borderRadius: RADIUS.sm + 2,
+    paddingHorizontal: SPACE.md + 2,
+    minHeight: 48,
   },
   input: {
-    backgroundColor: WARNA.krem,
-    borderWidth: 1,
-    borderColor: WARNA.emasMuda,
-    borderRadius: 14,
-    padding: 13,
-    color: WARNA.teks,
+    flex: 1,
+    color: C.text,
     fontSize: 15,
+    paddingVertical: SPACE.md,
   },
   tombolCari: {
-    backgroundColor: WARNA.hijau,
-    padding: 14,
-    borderRadius: 14,
+    flexDirection: 'row',
+    gap: SPACE.sm,
+    backgroundColor: C.green,
+    minHeight: 48,
+    paddingVertical: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    borderRadius: RADIUS.sm + 2,
     alignItems: 'center',
-    marginTop: 10,
+    justifyContent: 'center',
+    marginTop: SPACE.md,
   },
   teksTombol: {
-    color: WARNA.putih,
+    color: C.white,
+    fontSize: 15,
     fontWeight: '700',
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
   },
   tombolGPS: {
-    backgroundColor: WARNA.hijauMuda,
-    padding: 14,
-    borderRadius: 14,
+    flexDirection: 'row',
+    gap: SPACE.sm,
+    backgroundColor: C.greenSoft,
+    minHeight: 48,
+    paddingVertical: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    borderRadius: RADIUS.sm + 2,
     alignItems: 'center',
-    marginTop: 10,
+    justifyContent: 'center',
+    marginTop: SPACE.sm + 2,
     borderWidth: 1,
-    borderColor: '#CFE2D8',
+    borderColor: '#C9DFD2',
   },
   teksTombolGPS: {
-    color: WARNA.hijau,
+    color: C.green,
+    fontSize: 14,
     fontWeight: '700',
   },
+  loadingWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACE.sm,
+    marginTop: SPACE.md + 2,
+  },
+  loadingText: {
+    ...TYPE.caption,
+    color: C.muted,
+  },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.sm,
+    marginTop: SPACE.md,
+    padding: SPACE.md,
+    borderRadius: RADIUS.sm,
+    backgroundColor: C.dangerSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(192, 57, 43, 0.25)',
+  },
   error: {
-    color: WARNA.error,
-    marginTop: 12,
+    flex: 1,
+    color: C.danger,
     fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 18,
   },
 
   /* Ibadah di sekitar Anda */
-    /* Ibadah di sekitar Anda */
   terdekatRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginHorizontal: 20,
+    gap: SPACE.md,
+    marginHorizontal: SPACE.lg + SPACE.xs,
   },
   terdekatKartu: {
     flex: 1,
-    backgroundColor: WARNA.putih,
-    borderRadius: 22,
+    backgroundColor: C.card,
+    borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: WARNA.emasMuda,
+    borderColor: C.border,
     overflow: 'hidden',
-    elevation: 3,
+    ...SHADOW.card,
   },
   terdekatFoto: {
-    height: 110,
+    height: 112,
     width: '100%',
   },
-    terdekatOverlay: {
+  terdekatOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(11,61,46,0.30)',
+    backgroundColor: 'rgba(7,46,34,0.28)',
   },
   terdekatIsi: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: SPACE.lg,
+    paddingBottom: SPACE.lg,
   },
   terdekatIkon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: WARNA.hijau,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: C.green,
     borderWidth: 3,
-    borderColor: WARNA.putih,
+    borderColor: C.card,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -24,
-    marginBottom: 10,
+    marginTop: -23,
+    marginBottom: SPACE.sm + 2,
   },
   terdekatJudul: {
-    fontSize: 16,
+    ...TYPE.h3,
     fontWeight: '800',
-    color: WARNA.teks,
-    lineHeight: 21,
+    color: C.text,
   },
   terdekatFoot: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
-    paddingTop: 12,
+    marginTop: SPACE.md + 2,
+    paddingTop: SPACE.md,
     borderTopWidth: 1,
-    borderTopColor: '#EFE7D2',
+    borderTopColor: C.border,
   },
   terdekatSub: {
     fontSize: 12,
     fontWeight: '600',
-    color: WARNA.teksLembut,
+    color: C.muted,
   },
-
 
   /* Daftar */
   judulBaris: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 20,
-    marginTop: 28,
-    marginBottom: 16,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.xl + SPACE.xs,
+    marginBottom: SPACE.lg,
   },
   garisJudul: {
     flex: 1,
     height: 1,
-    backgroundColor: WARNA.emas,
-    opacity: 0.5,
+    backgroundColor: C.gold,
+    opacity: 0.45,
   },
   judul: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: WARNA.teks,
-    marginHorizontal: 12,
+    ...TYPE.h3,
+    color: C.text,
+    marginHorizontal: SPACE.md,
   },
   kartuSholat: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: WARNA.putih,
-    marginHorizontal: 20,
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: 18,
+    backgroundColor: C.card,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginBottom: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.md + 2,
+    minHeight: 72,
+    borderRadius: RADIUS.md + 2,
     borderWidth: 1,
-    borderColor: '#EFE7D2',
-    elevation: 1,
+    borderColor: C.border,
+    ...SHADOW.card,
   },
   kartuSholatAktif: {
-    backgroundColor: WARNA.hijau,
-    borderColor: WARNA.emas,
+    backgroundColor: C.green,
+    borderColor: C.gold,
     borderWidth: 1.5,
-    elevation: 4,
+    ...SHADOW.elevated,
   },
   lingkaran: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: WARNA.hijauMuda,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: C.greenSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
+    marginRight: SPACE.md + 2,
   },
   lingkaranAktif: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(244,230,193,0.35)',
   },
-  emojiKecil: {
-    fontSize: 22,
+  namaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACE.sm,
   },
   namaKecil: {
-    fontSize: 16,
-    color: WARNA.teks,
-    fontWeight: '700',
+    ...TYPE.h3,
+    color: C.text,
+  },
+  badgeBerikutnya: {
+    backgroundColor: C.goldTint,
+    borderWidth: 1,
+    borderColor: 'rgba(244,230,193,0.45)',
+    paddingHorizontal: SPACE.sm,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+  },
+  badgeBerikutnyaTeks: {
+    color: C.goldSoft,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   arabKecil: {
     fontSize: 14,
-    color: WARNA.teksLembut,
-    marginTop: 1,
+    color: C.muted,
+    marginTop: 2,
   },
   teksAktif: {
-    color: WARNA.putih,
+    color: C.white,
   },
   arabAktif: {
-    color: WARNA.emasMuda,
+    color: C.goldSoft,
   },
   jam: {
     fontSize: 20,
-    color: WARNA.hijau,
+    color: C.green,
     fontWeight: '800',
-    letterSpacing: 1,
+    letterSpacing: 0.8,
+    fontVariant: ['tabular-nums'],
   },
   jamAktif: {
-    color: WARNA.emasMuda,
+    color: C.goldSoft,
   },
 
   /* Footer */
   footer: {
-    paddingVertical: 30,
-    paddingHorizontal: 30,
+    paddingVertical: SPACE.xl + SPACE.sm,
+    paddingHorizontal: SPACE.xl,
     alignItems: 'center',
+  },
+  ornamen: {
+    color: C.gold,
+    marginHorizontal: SPACE.md,
+    fontSize: 14,
   },
   footerArab: {
     fontSize: 17,
-    color: WARNA.hijau,
+    color: C.green,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: SPACE.md,
     lineHeight: 28,
   },
   footerText: {
-    color: WARNA.teksLembut,
-    marginTop: 8,
+    color: C.muted,
+    marginTop: SPACE.sm,
     fontSize: 13,
   },
-
-  /* Kartu Login */
- kartuLogin: {
-  backgroundColor: WARNA.hijauTua,
-  marginHorizontal: 20,
-  marginTop: 12,
-  padding: 12,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderColor: WARNA.emas,
-  elevation: 3,
-},
-barisLogin: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 9,
-},
-ikonLogin: {
-  width: 36,
-  height: 36,
-  borderRadius: 18,
-  backgroundColor: WARNA.hijau,
-  alignItems: 'center',
-  justifyContent: 'center',
-},
-judulLogin: {
-  color: WARNA.putih,
-  fontSize: 13,
-  fontWeight: '800',
-},
-subLogin: {
-  color: '#BFD6CB',
-  fontSize: 10,
-  marginTop: 3,
-  lineHeight: 14,
-},
-tombolLogin: {
-  backgroundColor: WARNA.emasMuda,
-  paddingVertical: 8,
-  paddingHorizontal: 10,
-  borderRadius: 10,
-  marginTop: 10,
-  flexDirection: 'row',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: 6,
-},
-teksTombolLogin: {
-  color: WARNA.hijauTua,
-  fontSize: 11,
-  fontWeight: '800',
-},
-catatanLogin: {
-  color: '#BFD6CB',
-  fontSize: 9,
-  textAlign: 'center',
-  marginTop: 7,
-},
 });

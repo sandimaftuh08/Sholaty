@@ -2,12 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
-const EMAS = '#C9A24B';
-const EMAS_MUDA = '#E8D3A0';
-const LANGIT = '#0B3D2E';
+import { C, MAX_WIDTH, RADIUS, SPACE } from '@/constants/palette';
 
 // Bayangan netral tipis (bukan hijau) agar video tetap jernih
-const BAYANGAN_ATAS = 0.12;
+const BAYANGAN_ATAS = 0.14;
 
 /* Video yang sama dengan halaman Jadwal, dan foto cadangan selagi video dimuat */
 const VIDEO_HEADER = require('../../assets/videos/masjid3.mp4');
@@ -17,10 +15,10 @@ type Props = { tanggal: string };
 
 export default function HeaderMasjid({ tanggal }: Props) {
   /* video berulang terus, tanpa suara */
-    const player = useVideoPlayer(VIDEO_HEADER, (p) => {
+  const player = useVideoPlayer(VIDEO_HEADER, (p) => {
     p.loop = true;
     p.muted = true;
-        p.playbackRate = 3;
+    p.playbackRate = 3;
     p.timeUpdateEventInterval = 0.1; // cek posisi video tiap 0,1 detik
 
     // lompat ke awal sebelum video benar-benar habis, jadi tanpa jeda
@@ -38,10 +36,10 @@ export default function HeaderMasjid({ tanggal }: Props) {
       source={FOTO_HEADER}
       resizeMode="cover"
       style={styles.header}
-      imageStyle={{ objectPosition: 'center 75%' } as any}
+      imageStyle={{ objectPosition: 'center 75%' } as object}
     >
       {/* 0. video asli, tanpa filter warna */}
-            <VideoView
+      <VideoView
         player={player}
         style={styles.video}
         contentFit="cover"
@@ -57,16 +55,18 @@ export default function HeaderMasjid({ tanggal }: Props) {
 
       {/* 2. gradasi gelap lembut di bagian bawah (tempat tulisan) */}
       <View style={styles.gradasi} pointerEvents="none">
-        <View style={[styles.pita, { opacity: 0.1 }]} />
-        <View style={[styles.pita, { opacity: 0.2 }]} />
-        <View style={[styles.pita, { opacity: 0.32 }]} />
-        <View style={[styles.pita, { opacity: 0.46 }]} />
-        <View style={[styles.pita, { opacity: 0.6 }]} />
+        <View style={[styles.pita, { opacity: 0.12 }]} />
+        <View style={[styles.pita, { opacity: 0.22 }]} />
+        <View style={[styles.pita, { opacity: 0.34 }]} />
+        <View style={[styles.pita, { opacity: 0.48 }]} />
+        <View style={[styles.pita, { opacity: 0.64 }]} />
       </View>
 
       {/* bingkai emas ganda, tipis dan elegan */}
-      <View style={styles.bingkaiLuar} pointerEvents="none" />
-      <View style={styles.bingkaiDalam} pointerEvents="none" />
+      <View style={styles.bingkaiWrap} pointerEvents="none">
+        <View style={styles.bingkaiLuar} />
+        <View style={styles.bingkaiDalam} />
+      </View>
 
       <View style={styles.teks}>
         <Text style={styles.bismillah}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</Text>
@@ -81,7 +81,7 @@ export default function HeaderMasjid({ tanggal }: Props) {
         <Text style={styles.sapaan}>Assalamu&apos;alaikum, yuk jaga sholat</Text>
 
         <View style={styles.pilTanggal}>
-          <Ionicons name="calendar-outline" size={14} color={EMAS_MUDA} />
+          <Ionicons name="calendar-outline" size={14} color={C.goldSoft} />
           <Text style={styles.pilTanggalTeks}>{tanggal}</Text>
         </View>
       </View>
@@ -91,14 +91,14 @@ export default function HeaderMasjid({ tanggal }: Props) {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: LANGIT,
-    paddingTop: 64,
-    paddingBottom: 120,
-    minHeight: 420,
+    backgroundColor: C.deep,
+    paddingTop: 52,
+    paddingBottom: 100,
+    minHeight: 370,
     overflow: 'hidden',
     justifyContent: 'center',
-    borderBottomLeftRadius: 44,
-    borderBottomRightRadius: 44,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
   },
   video: {
     position: 'absolute',
@@ -107,16 +107,15 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-
   warnaHijau: {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  backgroundColor: '#1B6B4E',
-  opacity: 0.08,
-},
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: C.deep,
+    opacity: 0.16,
+  },
   bayanganAtas: {
     position: 'absolute',
     top: 0,
@@ -130,39 +129,52 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: '70%',
+    height: '72%',
   },
   pita: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#031710',
   },
-  bingkaiLuar: {
+  bingkaiWrap: {
     position: 'absolute',
     top: 14,
     left: 14,
     right: 14,
-    bottom: 100,
+    bottom: 84,
+    maxWidth: MAX_WIDTH,
+    alignSelf: 'center',
+    width: '100%',
+  },
+  bingkaiLuar: {
+    position: 'absolute',
+    top: 0,
+    left: 14,
+    right: 14,
+    bottom: 0,
     borderWidth: 1,
-    borderColor: 'rgba(232,211,160,0.6)',
-    borderRadius: 26,
+    borderColor: 'rgba(244,230,193,0.48)',
+    borderRadius: RADIUS.lg,
   },
   bingkaiDalam: {
     position: 'absolute',
-    top: 20,
+    top: 6,
     left: 20,
     right: 20,
-    bottom: 106,
+    bottom: 6,
     borderWidth: 0.5,
-    borderColor: 'rgba(232,211,160,0.35)',
-    borderRadius: 21,
+    borderColor: 'rgba(244,230,193,0.28)',
+    borderRadius: RADIUS.md + 2,
   },
   teks: {
     alignItems: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: SPACE.xl,
+    maxWidth: MAX_WIDTH,
+    width: '100%',
+    alignSelf: 'center',
   },
   bismillah: {
     fontSize: 22,
-    color: EMAS_MUDA,
+    color: C.goldSoft,
     textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowOffset: { width: 0, height: 1 },
@@ -171,37 +183,39 @@ const styles = StyleSheet.create({
   ornamenBaris: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 14,
-    width: '46%',
+    marginTop: SPACE.md,
+    width: '44%',
+    maxWidth: 220,
   },
   garisEmas: {
     flex: 1,
     height: 1,
-    backgroundColor: EMAS,
-    opacity: 0.9,
+    backgroundColor: C.gold,
+    opacity: 0.85,
   },
   ornamen: {
-    color: EMAS,
-    marginHorizontal: 12,
+    color: C.gold,
+    marginHorizontal: SPACE.md,
     fontSize: 14,
   },
   logo: {
-    fontSize: 38,
+    fontSize: 36,
     fontWeight: '300',
-    color: '#FFFFFF',
-    letterSpacing: 12,
-    marginTop: 18,
-    paddingLeft: 12, // menyeimbangkan letterSpacing agar tetap di tengah
+    color: C.white,
+    letterSpacing: 11,
+    marginTop: SPACE.lg,
+    paddingLeft: 11,
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 12,
   },
   sapaan: {
     fontSize: 14,
-    color: EMAS_MUDA,
-    marginTop: 12,
+    color: C.goldSoft,
+    marginTop: SPACE.md,
     fontWeight: '500',
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
+    textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
@@ -209,18 +223,19 @@ const styles = StyleSheet.create({
   pilTanggal: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 20,
+    gap: SPACE.sm,
+    marginTop: SPACE.lg,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: 'rgba(201,162,75,0.6)',
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderColor: 'rgba(197,155,59,0.55)',
+    backgroundColor: 'rgba(7,46,34,0.6)',
   },
   pilTanggalTeks: {
-    color: EMAS_MUDA,
+    color: C.goldSoft,
     fontSize: 12,
-    letterSpacing: 1,
+    fontWeight: '600',
+    letterSpacing: 0.6,
   },
 });

@@ -5,8 +5,7 @@ import { Tabs } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import type { ColorValue } from 'react-native';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, View } from 'react-native';
 import { initDatabase } from '../../database/initDatabase';
 import CustomTabBar from '../components/CustomTabBar';
 
@@ -31,20 +30,32 @@ const ikon = (aktif: NamaIcon, mati: NamaIcon) =>
 
 function IsiAplikasi() {
   const { loading } = useAuth();
-  const insets = useSafeAreaInsets();
-  const bawah = Math.max(insets.bottom, 8);
 
   if (loading) {
-    return <View style={{ flex: 1, backgroundColor: C.deep }} />;
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: C.deep,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <ActivityIndicator size="large" color={C.goldSoft} />
+      </View>
+    );
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: C.cream }}>
       <StatusBar style="light" />
 
-            <Tabs
+      <Tabs
         tabBar={(props) => <CustomTabBar {...props} />}
-        screenOptions={{ headerShown: false }}
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: C.cream },
+        }}
       >
         <Tabs.Screen
           name="index"

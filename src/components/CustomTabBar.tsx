@@ -2,26 +2,26 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { Tabs } from 'expo-router';
 import { router } from 'expo-router';
-import { useEffect, useRef, type ComponentProps } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, type ComponentProps } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 
 type BottomTabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 >[0];
-const WARNA = {
-  bar: '#0F4A33',
-  aktif: '#1E8A5A',
-    putih: '#FAF6EC',
-  latar: '#FAF6EC',
-  emas: '#C9A24B',
-  emasMuda: '#E8D3A0',
-};
 
 const UKURAN = 46;
-const LEBAR_AKTIF = 124;
 
-const IKON: Record<string, { mati: string; hidup: string }> = {
+const IKON: Record<string, { mati: keyof typeof Ionicons.glyphMap; hidup: keyof typeof Ionicons.glyphMap }> = {
   index: { mati: 'home-outline', hidup: 'home' },
   qibla: { mati: 'compass-outline', hidup: 'compass' },
   dhikr: { mati: 'sparkles-outline', hidup: 'sparkles' },
@@ -33,73 +33,65 @@ function ItemTab({
   fokus,
   ikon,
   label,
+  lebarAktif,
   onPress,
   onLongPress,
 }: {
   fokus: boolean;
-  ikon: { mati: string; hidup: string };
+  ikon: { mati: keyof typeof Ionicons.glyphMap; hidup: keyof typeof Ionicons.glyphMap };
   label: string;
+  lebarAktif: number;
   onPress: () => void;
   onLongPress: () => void;
 }) {
-  const p = useRef(new Animated.Value(fokus ? 1 : 0)).current;
-  const skala = useRef(new Animated.Value(1)).current;
+  const progress = useSharedValue(fokus ? 1 : 0);
 
   useEffect(() => {
-    Animated.spring(p, {
-      toValue: fokus ? 1 : 0,
-      friction: 7,
-      tension: 90,
-      useNativeDriver: false,
-    }).start();
-  }, [fokus, p]);
+    progress.value = withSpring(fokus ? 1 : 0, {
+      damping: 16,
+      stiffness: 180,
+      mass: 0.8,
+    });
+  }, [fokus, progress]);
 
-  const lebar = p.interpolate({
-    inputRange: [0, 1],
-    outputRange: [UKURAN, LEBAR_AKTIF],
-  });
-  const latar = p.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(201,162,75,0.15)', 'rgba(30,138,90,1)'],
-  });
-  const opasitasLabel = p.interpolate({
-    inputRange: [0.5, 1],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
+  const animatedPill = useAnimatedStyle(() => ({
+    width: interpolate(progress.value, [0, 1], [UKURAN, lebarAktif]),
+    backgroundColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      ['rgba(244, 230, 193, 0.08)', C.greenLight],
+    ),
+    borderColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      ['rgba(197, 155, 59, 0.25)', C.gold],
+    ),
+  }));
 
-  const tekan = (nilai: number) =>
-    Animated.spring(skala, {
-      toValue: nilai,
-      friction: 6,
-      tension: 200,
-      useNativeDriver: true,
-    }).start();
+  const animatedLabel = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0.45, 1], [0, 1]),
+  }));
 
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
-      onPressIn={() => tekan(0.9)}
-      onPressOut={() => tekan(1)}
+      style={({ pressed }) => pressed && { transform: [{ scale: 0.94 }] }}
       accessibilityRole="button"
       accessibilityState={{ selected: fokus }}
       accessibilityLabel={label}
     >
-      <Animated.View style={{ transform: [{ scale: skala }] }}>
-        <Animated.View style={[styles.item, { width: lebar, backgroundColor: latar }]}>
-          <Ionicons
-            name={(fokus ? ikon.hidup : ikon.mati) as any}
-            size={22}
-            color={fokus ? WARNA.putih : WARNA.emasMuda}
-          />
-          <Animated.Text
-            numberOfLines={1}
-            style={[styles.label, { opacity: opasitasLabel }]}
-          >
+      <Animated.View style={[styles.item, animatedPill]}>
+        <Ionicons
+          name={fokus ? ikon.hidup : ikon.mati}
+          size={21}
+          color={fokus ? C.white : C.goldSoft}
+        />
+        {fokus && (
+          <Animated.Text numberOfLines={1} style={[styles.label, animatedLabel]}>
             {label}
           </Animated.Text>
-        </Animated.View>
+        )}
       </Animated.View>
     </Pressable>
   );
@@ -107,9 +99,11 @@ function ItemTab({
 
 export default function CustomTabBar({ state, descriptors }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const lebarAktif = width < 380 ? 104 : 118;
 
   return (
-    <View style={[styles.luar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.luar, { paddingBottom: Math.max(insets.bottom, SPACE.md) }]}>
       <View style={styles.bar}>
         {state.routes.map((route, index) => {
           const ikon = IKON[route.name];
@@ -120,10 +114,10 @@ export default function CustomTabBar({ state, descriptors }: BottomTabBarProps) 
           const label =
             typeof options.title === 'string' ? options.title : route.name;
 
-                   const onPress = () => {
+          const onPress = () => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
             if (!fokus) {
-              router.navigate((route.name === 'index' ? '/' : `/${route.name}`) as any);
+              router.navigate((route.name === 'index' ? '/' : `/${route.name}`) as never);
             }
           };
 
@@ -135,6 +129,7 @@ export default function CustomTabBar({ state, descriptors }: BottomTabBarProps) 
               fokus={fokus}
               ikon={ikon}
               label={label}
+              lebarAktif={lebarAktif}
               onPress={onPress}
               onLongPress={onLongPress}
             />
@@ -147,38 +142,42 @@ export default function CustomTabBar({ state, descriptors }: BottomTabBarProps) 
 
 const styles = StyleSheet.create({
   luar: {
-    backgroundColor: WARNA.latar,
-    paddingHorizontal: 14,
-    paddingTop: 8,
+    backgroundColor: C.cream,
+    paddingHorizontal: SPACE.md + 2,
+    paddingTop: SPACE.sm,
+    borderTopWidth: 1,
+    borderTopColor: C.border,
   },
   bar: {
-    backgroundColor: WARNA.bar,
-    borderRadius: 30,
-    padding: 8,
+    width: '100%',
+    maxWidth: MAX_WIDTH,
+    alignSelf: 'center',
+    backgroundColor: C.deep,
+    borderRadius: RADIUS.xl + 2,
+    borderWidth: 1,
+    borderColor: 'rgba(197, 155, 59, 0.35)',
+    padding: SPACE.sm,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    ...SHADOW.floating,
   },
   item: {
+    minWidth: UKURAN,
     height: UKURAN,
     borderRadius: UKURAN / 2,
     borderWidth: 1,
-    borderColor: WARNA.emas,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingHorizontal: 11,
-    gap: 7,
+    paddingHorizontal: SPACE.md,
+    gap: 6,
   },
   label: {
-    color: WARNA.putih,
+    color: C.white,
     fontSize: 12,
     fontWeight: '700',
+    letterSpacing: 0.2,
   },
 });

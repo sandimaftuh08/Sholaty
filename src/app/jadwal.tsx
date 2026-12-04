@@ -19,7 +19,7 @@ import JadwalTab from '@/components/JadwalTab';
 import LuangTab from '@/components/LuangTab';
 import MasjidTab from '@/components/MasjidTab';
 import NextPrayerCard from '@/components/NextPrayerCard';
-import { C, MAX_WIDTH } from '@/constants/palette';
+import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { ambilMasjid, perkayaMasjid, type Masjid } from '@/services/masjid';
 import {
   buildSunnah,
@@ -315,9 +315,9 @@ const s = StyleSheet.create({
 
   header: {
     backgroundColor: C.deep,
-    paddingTop: 26,
-    paddingBottom: 100,
-    paddingHorizontal: 24,
+    paddingTop: SPACE.xl,
+    paddingBottom: 92,
+    paddingHorizontal: SPACE.xl,
     alignItems: 'center',
     borderBottomLeftRadius: 36,
     borderBottomRightRadius: 36,
@@ -336,7 +336,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(7,42,32,0.58)',
+    backgroundColor: 'rgba(7,46,34,0.62)',
   },
   arab: {
     fontSize: 26,
@@ -346,15 +346,22 @@ const s = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 8,
   },
-  ornamen: { flexDirection: 'row', alignItems: 'center', marginTop: 12, width: '60%' },
-  garis: { flex: 1, height: 1, backgroundColor: C.gold, opacity: 0.8 },
-  bintang: { color: C.gold, marginHorizontal: 10, fontSize: 14 },
+  ornamen: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACE.md,
+    width: '56%',
+    maxWidth: 240,
+  },
+  garis: { flex: 1, height: 1, backgroundColor: C.gold, opacity: 0.75 },
+  bintang: { color: C.gold, marginHorizontal: SPACE.md, fontSize: 14 },
   title: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 2,
-    marginTop: 14,
+    color: C.white,
+    letterSpacing: 1.5,
+    marginTop: SPACE.md,
+    textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.45)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 8,
@@ -362,40 +369,48 @@ const s = StyleSheet.create({
   tanggalChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    gap: SPACE.sm,
+    marginTop: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(7,46,34,0.58)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: 'rgba(244,230,193,0.35)',
   },
-  sub: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  sub: { color: C.white, fontSize: 13, fontWeight: '600' },
 
-  body: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingBottom: 32 },
+  body: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingBottom: SPACE.xl },
 
   tabWrap: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginTop: 20,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.xl - 4,
     padding: 5,
-    borderRadius: 22,
+    borderRadius: RADIUS.lg,
     backgroundColor: C.creamDeep,
+    borderWidth: 1,
+    borderColor: C.border,
   },
-  tabItem: { flex: 1, paddingVertical: 9, borderRadius: 18, alignItems: 'center', gap: 4 },
+  tabItem: {
+    flex: 1,
+    minHeight: 58,
+    paddingVertical: SPACE.sm,
+    borderRadius: RADIUS.lg - 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
   tabAktif: {
     backgroundColor: C.card,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
+    borderWidth: 1,
+    borderColor: C.borderStrong,
+    ...SHADOW.card,
   },
   tabIkonBulat: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
@@ -403,6 +418,4 @@ const s = StyleSheet.create({
   tabIkonBulatAktif: { backgroundColor: C.green },
   tabTeks: { fontSize: 12, fontWeight: '600', color: C.muted },
   tabTeksAktif: { color: C.green, fontWeight: '800' },
-
-  footer: { textAlign: 'center', color: C.gold, marginTop: 24, fontWeight: '600' },
 });

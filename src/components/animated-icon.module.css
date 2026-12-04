@@ -1,6 +1,8 @@
 .expoLogoBackground {
-  background-image: linear-gradient(180deg, #3c9ffe, #0274df);
-  border-radius: 40px;
+  background-image: linear-gradient(180deg, #16694d, #072e22);
+  border: 1.5px solid rgba(197, 155, 59, 0.55);
+  border-radius: 36px;
   width: 128px;
   height: 128px;
+  box-shadow: 0 10px 28px rgba(7, 46, 34, 0.25);
 }

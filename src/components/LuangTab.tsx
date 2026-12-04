@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Stepper from '@/components/Stepper';
-import { C } from '@/constants/palette';
+import { C, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { g } from '@/constants/sunnahStyles';
 import { fm, type HasilJadwal, type Slot } from '@/services/prayerTimes';
 
@@ -98,8 +98,13 @@ export default function LuangTab({ slots, jadwal, onAdd, onDelete }: Props) {
                 {fm(sl.start_min)} – {fm(sl.end_min)}
               </Text>
               <Text style={s.slotDur}>{sl.end_min - sl.start_min} mnt</Text>
-              <Pressable onPress={() => onDelete(sl.id)} style={s.hapus}>
-                <Ionicons name="close" size={16} color={C.danger} />
+              <Pressable
+                onPress={() => onDelete(sl.id)}
+                style={({ pressed }) => [s.hapus, pressed && { opacity: 0.7 }]}
+                hitSlop={6}
+                accessibilityLabel="Hapus waktu luang"
+              >
+                <Ionicons name="close" size={18} color={C.danger} />
               </Pressable>
             </View>
           ))}
@@ -170,59 +175,73 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: SPACE.md + 2,
   },
-  panah: { marginTop: 18, marginHorizontal: 4 },
-  peringatan: { color: C.danger, fontSize: 12, textAlign: 'center', marginTop: 10 },
-  tombolIsi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  labelChip: { fontSize: 12, color: C.muted, fontWeight: '700', marginTop: 18 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  panah: { marginTop: 18, marginHorizontal: SPACE.xs },
+  peringatan: { color: C.danger, fontSize: 12, textAlign: 'center', marginTop: SPACE.md },
+  tombolIsi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.sm },
+  labelChip: { fontSize: 12, color: C.muted, fontWeight: '700', marginTop: SPACE.lg + 2 },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.sm, marginTop: SPACE.md },
   chipIsi: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    minHeight: 52,
+    paddingVertical: SPACE.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: C.creamDeep,
   },
   slotIkon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#E6F0EA',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: C.greenSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: SPACE.md,
   },
-  slotJam: { flex: 1, fontSize: 15, fontWeight: '700', color: C.text },
-  slotDur: { fontSize: 12, color: C.muted, marginRight: 12 },
+  slotJam: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '700',
+    color: C.text,
+    fontVariant: ['tabular-nums'],
+  },
+  slotDur: { fontSize: 12, color: C.muted, fontWeight: '600', marginRight: SPACE.md },
   hapus: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: C.creamDeep,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: C.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   ringkasLuar: {
-    marginHorizontal: 20,
-    marginBottom: 14,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginBottom: SPACE.md + 2,
     padding: 2,
-    borderRadius: 22,
+    borderRadius: RADIUS.lg,
     backgroundColor: C.gold,
+    ...SHADOW.elevated,
   },
   ringkas: {
     backgroundColor: C.green,
-    paddingVertical: 14,
-    borderRadius: 20,
+    paddingVertical: SPACE.md + 2,
+    borderRadius: RADIUS.lg - 2,
     alignItems: 'center',
   },
-  ringkasAngka: { fontSize: 32, fontWeight: '800', color: '#FFFFFF' },
+  ringkasAngka: { fontSize: 32, fontWeight: '800', color: C.white },
   ringkasKecil: { fontSize: 22, fontWeight: '700', color: C.goldSoft },
   ringkasTeks: { color: C.goldSoft, fontWeight: '600', fontSize: 12, marginTop: 2 },
 
-  jamJadwal: { fontSize: 18, color: C.green, fontWeight: '800', marginTop: 3 },
-  ketGagal: { fontSize: 12, color: C.danger, marginTop: 3 },
+  jamJadwal: {
+    fontSize: 18,
+    color: C.green,
+    fontWeight: '800',
+    marginTop: 4,
+    fontVariant: ['tabular-nums'],
+  },
+  ketGagal: { fontSize: 12, color: C.danger, marginTop: 4, lineHeight: 17 },
 });

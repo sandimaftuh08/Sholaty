@@ -1,6 +1,7 @@
 import { createElement, useMemo } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { C, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { fmJarak, type Masjid } from '@/services/masjid';
 
 type Props = {
@@ -157,12 +158,13 @@ export default function MasjidMap(props: Props) {
 const s = StyleSheet.create({
   box: {
     height: 320,
-    marginHorizontal: 20,
-    marginBottom: 14,
-    borderRadius: 22,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginBottom: SPACE.md + 2,
+    borderRadius: RADIUS.lg,
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#C9A24B',
-    backgroundColor: '#E8E2D2',
+    borderWidth: 1.5,
+    borderColor: C.gold,
+    backgroundColor: C.creamDeep,
+    ...SHADOW.card,
   },
 });

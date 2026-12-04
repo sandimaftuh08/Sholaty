@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
+import { C, RADIUS } from '../constants/palette';
 import { buatHtmlPeta } from '../services/mapHtml';
 
 type Props = { latitude: number; longitude: number };
@@ -15,7 +16,7 @@ export default function QiblaMap({ latitude, longitude }: Props) {
       <WebView
         originWhitelist={['*']}
         source={{ html, baseUrl: 'https://localhost' }}
-        style={{ flex: 1, backgroundColor: '#E6F0EA' }}
+        style={{ flex: 1, backgroundColor: C.greenSoft }}
         javaScriptEnabled
         domStorageEnabled
         nestedScrollEnabled
@@ -25,5 +26,12 @@ export default function QiblaMap({ latitude, longitude }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: 300, borderRadius: 18, overflow: 'hidden', backgroundColor: '#E6F0EA' },
+  wrap: {
+    height: 300,
+    borderRadius: RADIUS.md + 2,
+    overflow: 'hidden',
+    backgroundColor: C.greenSoft,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
 });

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { C } from '@/constants/palette';
+import { C, SPACE } from '@/constants/palette';
 import { fm } from '@/services/prayerTimes';
 
 type Props = {
@@ -16,11 +16,19 @@ export default function Stepper({ label, value, onChange }: Props) {
     <View style={s.stepper}>
       <Text style={s.label}>{label}</Text>
       <View style={s.row}>
-        <Pressable onPress={() => ubah(-15)} style={s.btn}>
+        <Pressable
+          onPress={() => ubah(-15)}
+          style={({ pressed }) => [s.btn, pressed && { opacity: 0.75 }]}
+          accessibilityLabel={`Kurangi ${label}`}
+        >
           <Text style={s.btnTeks}>−</Text>
         </Pressable>
         <Text style={s.nilai}>{fm(value)}</Text>
-        <Pressable onPress={() => ubah(15)} style={s.btn}>
+        <Pressable
+          onPress={() => ubah(15)}
+          style={({ pressed }) => [s.btn, pressed && { opacity: 0.75 }]}
+          accessibilityLabel={`Tambah ${label}`}
+        >
           <Text style={s.btnTeks}>+</Text>
         </Pressable>
       </View>
@@ -30,16 +38,25 @@ export default function Stepper({ label, value, onChange }: Props) {
 
 const s = StyleSheet.create({
   stepper: { flex: 1, alignItems: 'center' },
-  label: { fontSize: 12, color: C.muted, fontWeight: '700', marginBottom: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  label: { fontSize: 12, color: C.muted, fontWeight: '700', marginBottom: SPACE.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   btn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: C.greenSoft,
+    borderWidth: 1,
+    borderColor: '#CBE0D3',
     alignItems: 'center',
     justifyContent: 'center',
   },
   btnTeks: { fontSize: 20, fontWeight: '800', color: C.green, marginTop: -2 },
-  nilai: { fontSize: 22, fontWeight: '800', color: C.text, minWidth: 62, textAlign: 'center' },
+  nilai: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: C.text,
+    minWidth: 58,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
 });

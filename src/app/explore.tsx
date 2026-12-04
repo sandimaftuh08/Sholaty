@@ -46,12 +46,14 @@ export default function TabTwoScreen() {
 
           <ExternalLink href="https://docs.expo.dev" asChild>
             <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
+              <ThemedView
+                type="backgroundElement"
+                style={[styles.linkButton, { borderColor: theme.border }]}>
                 <ThemedText type="link">Expo documentation</ThemedText>
                 <SymbolView
-                  tintColor={theme.text}
+                  tintColor={theme.accent}
                   name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
+                  size={13}
                 />
               </ThemedView>
             </Pressable>
@@ -136,35 +138,41 @@ const styles = StyleSheet.create({
   container: {
     maxWidth: MaxContentWidth,
     flexGrow: 1,
+    paddingBottom: Spacing.four,
   },
   titleContainer: {
     gap: Spacing.three,
     alignItems: 'center',
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    paddingTop: Spacing.five,
+    paddingBottom: Spacing.four,
   },
   centerText: {
     textAlign: 'center',
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.75,
   },
   linkButton: {
     flexDirection: 'row',
+    minHeight: 44,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
     borderRadius: Spacing.five,
+    borderWidth: 1,
     justifyContent: 'center',
-    gap: Spacing.one,
+    gap: Spacing.two,
     alignItems: 'center',
   },
   sectionsWrapper: {
-    gap: Spacing.five,
+    gap: Spacing.three,
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+    paddingTop: Spacing.two,
   },
   collapsibleContent: {
     alignItems: 'center',
+    borderRadius: 12,
+    padding: Spacing.three,
   },
   imageTutorial: {
     width: '100%',

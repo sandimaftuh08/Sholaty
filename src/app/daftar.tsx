@@ -71,78 +71,86 @@ export default function DaftarScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={gaya.isi} keyboardShouldPersistTaps="handled">
-        <Text style={gaya.judul}>Buat Akun</Text>
-        <Text style={gaya.subjudul}>Daftar untuk mulai menggunakan Sholaty</Text>
+        <View style={gaya.kartu}>
+          <View style={gaya.ornamenBaris}>
+            <View style={gaya.ornamenGaris} />
+            <Text style={gaya.ornamenSimbol}>✦ ۞ ✦</Text>
+            <View style={gaya.ornamenGaris} />
+          </View>
 
-        <Text style={gaya.label}>Nama</Text>
-        <TextInput
-          style={gaya.input}
-          value={nama}
-          onChangeText={setNama}
-          placeholder="Nama lengkap"
-          placeholderTextColor="rgba(255,255,255,0.4)"
-        />
+          <Text style={gaya.judul}>Buat Akun</Text>
+          <Text style={gaya.subjudul}>Daftar untuk mulai menggunakan Sholaty</Text>
 
-        <Text style={gaya.label}>Email</Text>
-        <TextInput
-          style={gaya.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="nama@email.com"
-          placeholderTextColor="rgba(255,255,255,0.4)"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-        />
-
-        <Text style={gaya.label}>Kata sandi</Text>
-        <View style={gaya.barisPassword}>
+          <Text style={gaya.label}>Nama</Text>
           <TextInput
-            style={[gaya.input, { paddingRight: 44 }]}
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Minimal 6 karakter"
-            placeholderTextColor="rgba(255,255,255,0.4)"
+            style={gaya.input}
+            value={nama}
+            onChangeText={setNama}
+            placeholder="Nama lengkap"
+            placeholderTextColor="rgba(244,230,193,0.45)"
+          />
+
+          <Text style={gaya.label}>Email</Text>
+          <TextInput
+            style={gaya.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder="nama@email.com"
+            placeholderTextColor="rgba(244,230,193,0.45)"
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+          />
+
+          <Text style={gaya.label}>Kata sandi</Text>
+          <View style={gaya.barisPassword}>
+            <TextInput
+              style={[gaya.input, { paddingRight: 50 }]}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Minimal 6 karakter"
+              placeholderTextColor="rgba(244,230,193,0.45)"
+              secureTextEntry={!tampilPassword}
+              autoCapitalize="none"
+            />
+            <Pressable style={gaya.mata} onPress={() => setTampilPassword((v) => !v)}>
+              <Ionicons
+                name={tampilPassword ? 'eye-off' : 'eye'}
+                size={20}
+                color={warna.emasMuda}
+              />
+            </Pressable>
+          </View>
+
+          <Text style={gaya.label}>Ulangi kata sandi</Text>
+          <TextInput
+            style={gaya.input}
+            value={konfirmasi}
+            onChangeText={setKonfirmasi}
+            placeholder="Ulangi kata sandi"
+            placeholderTextColor="rgba(244,230,193,0.45)"
             secureTextEntry={!tampilPassword}
             autoCapitalize="none"
+            onSubmitEditing={daftar}
           />
-          <Pressable style={gaya.mata} onPress={() => setTampilPassword((v) => !v)}>
-            <Ionicons
-              name={tampilPassword ? 'eye-off' : 'eye'}
-              size={20}
-              color={warna.emasMuda}
-            />
+
+          {!!error && <Text style={gaya.pesanError}>{error}</Text>}
+          {!!info && <Text style={gaya.pesanInfo}>{info}</Text>}
+
+          <Pressable style={gaya.tombol} onPress={daftar} disabled={loading}>
+            {loading ? (
+              <ActivityIndicator color={warna.langit} />
+            ) : (
+              <Text style={gaya.tombolTeks}>Daftar</Text>
+            )}
           </Pressable>
-        </View>
 
-        <Text style={gaya.label}>Ulangi kata sandi</Text>
-        <TextInput
-          style={gaya.input}
-          value={konfirmasi}
-          onChangeText={setKonfirmasi}
-          placeholder="Ulangi kata sandi"
-          placeholderTextColor="rgba(255,255,255,0.4)"
-          secureTextEntry={!tampilPassword}
-          autoCapitalize="none"
-          onSubmitEditing={daftar}
-        />
-
-        {!!error && <Text style={gaya.pesanError}>{error}</Text>}
-        {!!info && <Text style={gaya.pesanInfo}>{info}</Text>}
-
-        <Pressable style={gaya.tombol} onPress={daftar} disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color={warna.langit} />
-          ) : (
-            <Text style={gaya.tombolTeks}>Daftar</Text>
-          )}
-        </Pressable>
-
-        <View style={gaya.barisBawah}>
-          <Text style={gaya.teksBawah}>Sudah punya akun?</Text>
-          <Link href="/login" style={gaya.tautan}>
-          Masuk
-          </Link>
+          <View style={gaya.barisBawah}>
+            <Text style={gaya.teksBawah}>Sudah punya akun?</Text>
+            <Link href="/login" style={gaya.tautan}>
+              Masuk
+            </Link>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

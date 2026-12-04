@@ -4,13 +4,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ImageBackground,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
+    ImageBackground,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,23 +22,23 @@ import NextPrayerCard from '@/components/NextPrayerCard';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { ambilMasjid, perkayaMasjid, type Masjid } from '@/services/masjid';
 import {
-  buildSunnah,
-  FALLBACK,
-  fardhuBerikut,
-  fetchTimes,
-  HARI,
-  JAKARTA,
-  susunJadwal,
-  type Slot,
-  type Times,
+    buildSunnah,
+    FALLBACK,
+    fardhuBerikut,
+    fetchTimes,
+    HARI,
+    JAKARTA,
+    susunJadwal,
+    type Slot,
+    type Times,
 } from '@/services/prayerTimes';
 import {
-  addSlot,
-  deleteSlot,
-  getDone,
-  getSlots,
-  initSunnahTables,
-  setDone as simpanDone,
+    addSlot,
+    deleteSlot,
+    getDone,
+    getSlots,
+    initSunnahTables,
+    setDone as simpanDone,
 } from '@/services/sunnahDb';
 
 /* Video header (bergerak) dan foto cadangan (tampil selagi video dimuat) */

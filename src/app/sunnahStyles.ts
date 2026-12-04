@@ -1,0 +1,140 @@
+// Gaya yang dipakai bersama oleh semua tab.
+
+import { StyleSheet } from 'react-native';
+
+import { C, RADIUS, SHADOW, SPACE, TYPE } from '@/constants/palette';
+
+export const g = StyleSheet.create({
+  judulBagian: {
+    ...TYPE.h3,
+    color: C.text,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.xl,
+    marginBottom: SPACE.md,
+  },
+  barisJudulBagian: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: SPACE.lg + SPACE.xs,
+  },
+  totalMinggu: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: C.green,
+    backgroundColor: C.greenSoft,
+    paddingHorizontal: SPACE.md,
+    paddingVertical: SPACE.xs,
+    borderRadius: RADIUS.pill,
+    overflow: 'hidden',
+    marginTop: SPACE.md,
+  },
+
+  baris: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: C.card,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginBottom: SPACE.md,
+    padding: SPACE.lg,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    minHeight: 68,
+    ...SHADOW.card,
+  },
+  barisSelesai: {
+    backgroundColor: C.greenSoft,
+    borderColor: C.borderStrong,
+    borderWidth: 1.5,
+  },
+  barisSedang: {
+    borderColor: C.gold,
+    borderWidth: 1.5,
+  },
+  barisGagal: {
+    opacity: 0.72,
+    borderStyle: 'dashed',
+  },
+  lingkaran: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: C.greenSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: SPACE.md + 2,
+  },
+  rowWrap: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, flexWrap: 'wrap' },
+  nama: { ...TYPE.h3, color: C.text, flexShrink: 1 },
+  arabKecil: { fontSize: 14, color: C.goldDark, marginTop: 2 },
+  waktuTeks: { fontSize: 12, color: C.green, fontWeight: '700', marginTop: SPACE.xs },
+  ket: { fontSize: 12, color: C.muted, marginTop: 3, lineHeight: 17 },
+
+  centang: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    borderColor: C.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: SPACE.sm,
+  },
+  centangAktif: { backgroundColor: C.green, borderColor: C.green },
+  centangTeks: { color: C.white, fontSize: 18, fontWeight: '800' },
+
+  kartu: {
+    backgroundColor: C.card,
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    marginTop: SPACE.lg,
+    padding: SPACE.lg + SPACE.xs,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: C.border,
+    ...SHADOW.card,
+  },
+  judulKartu: { ...TYPE.h3, color: C.text },
+  catatan: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: SPACE.md },
+
+  tombol: {
+    backgroundColor: C.green,
+    minHeight: 48,
+    paddingVertical: SPACE.md,
+    paddingHorizontal: SPACE.lg,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SPACE.lg,
+  },
+  tombolTeks: { color: C.white, fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
+
+  chip: {
+    minHeight: 44,
+    paddingHorizontal: SPACE.lg,
+    paddingVertical: SPACE.sm + 2,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  chipAktif: { backgroundColor: C.green, borderColor: C.green },
+  chipTeks: { fontSize: 13, fontWeight: '700', color: C.text },
+  chipTeksAktif: { color: C.white },
+
+  kosong: {
+    marginHorizontal: SPACE.lg + SPACE.xs,
+    padding: SPACE.xl,
+    borderRadius: RADIUS.lg,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    gap: SPACE.sm,
+    ...SHADOW.card,
+  },
+  kosongIcon: { fontSize: 34, marginBottom: SPACE.xs },
+  kosongTeks: { color: C.muted, fontSize: 13, textAlign: 'center', lineHeight: 20 },
+});

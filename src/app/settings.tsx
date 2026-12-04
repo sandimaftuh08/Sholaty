@@ -10,11 +10,11 @@ import FooterSholaty from '@/components/FooterSholaty';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE, TYPE } from '@/constants/palette';
 import { useAuth } from '@/context/AuthContext';
 import {
-  CALC_METHODS,
-  DEFAULT_SETTINGS,
-  getSettings,
-  saveSettings,
-  type Settings,
+    CALC_METHODS,
+    DEFAULT_SETTINGS,
+    getSettings,
+    saveSettings,
+    type Settings,
 } from '@/services/settingsStore';
 import { loadJson, saveJson } from '@/services/storage';
 import { pullSettings, pushSettings } from '@/services/sync';

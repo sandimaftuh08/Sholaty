@@ -43,17 +43,17 @@ export const RADIUS = {
 } as const;
 
 export const TYPE = {
-  hero: { fontSize: 30, fontWeight: '800', lineHeight: 36, letterSpacing: 1.5 },
-  h1: { fontSize: 24, fontWeight: '800', lineHeight: 30, letterSpacing: 0.3 },
-  h2: { fontSize: 18, fontWeight: '700', lineHeight: 24 },
-  h3: { fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  body: { fontSize: 15, fontWeight: '400', lineHeight: 22 },
-  bodyMedium: { fontSize: 15, fontWeight: '600', lineHeight: 22 },
-  caption: { fontSize: 13, fontWeight: '500', lineHeight: 18 },
-  label: { fontSize: 11, fontWeight: '700', lineHeight: 15, letterSpacing: 1.4 },
+  hero: { fontSize: 30, fontWeight: '800' as const, lineHeight: 36, letterSpacing: 1.5 },
+  h1: { fontSize: 24, fontWeight: '800' as const, lineHeight: 30, letterSpacing: 0.3 },
+  h2: { fontSize: 18, fontWeight: '700' as const, lineHeight: 24 },
+  h3: { fontSize: 16, fontWeight: '700' as const, lineHeight: 22 },
+  body: { fontSize: 15, fontWeight: '400' as const, lineHeight: 22 },
+  bodyMedium: { fontSize: 15, fontWeight: '600' as const, lineHeight: 22 },
+  caption: { fontSize: 13, fontWeight: '500' as const, lineHeight: 18 },
+  label: { fontSize: 11, fontWeight: '700' as const, lineHeight: 15, letterSpacing: 1.4 },
   arabicLg: { fontSize: 28, lineHeight: 50 },
   arabicMd: { fontSize: 20, lineHeight: 34 },
-} as const;
+};
 
 export const SHADOW = {
   card: {
@@ -77,7 +77,7 @@ export const SHADOW = {
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
   },
-} as const;
+};
 
 export type PrayerKey = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 

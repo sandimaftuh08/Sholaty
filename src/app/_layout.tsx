@@ -123,6 +123,24 @@ function IsiAplikasi() {
             tabBarItemStyle: { display: 'none' },
           }}
         />
+
+        <Tabs.Screen
+          name="quran"
+          options={{
+            headerShown: false,
+            tabBarButton: () => null,
+            tabBarItemStyle: { display: 'none' },
+          }}
+        />
+
+        <Tabs.Screen
+          name="chat-ai"
+          options={{
+            headerShown: false,
+            tabBarButton: () => null,
+            tabBarItemStyle: { display: 'none' },
+          }}
+        />
       </Tabs>
     </View>
   );

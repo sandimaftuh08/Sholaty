@@ -1,3 +1,6 @@
+#https://sholaty.vercel.app/
+
+
 # Sholaty
 
 **Sholaty** adalah aplikasi pendamping ibadah harian untuk umat Muslim di Indonesia, dibangun dengan React Native, Expo, dan Expo Router. Aplikasi dapat dijalankan di Android (lewat Expo Go) maupun web. Halaman Beranda menampilkan jadwal lima waktu sholat (Subuh, Dzuhur, Ashar, Maghrib, Isya) berdasarkan kota pengguna. Kota dapat dideteksi otomatis lewat GPS atau dicari manual, dengan Pekalongan sebagai lokasi bawaan. Waktu sholat dihitung memakai layanan Aladhan dengan metode Kemenag RI sebagai pilihan utama. Seluruh aplikasi memakai tema hijau-emas dan lima tab navigasi: Beranda, Kiblat, Dzikir, Checklist, dan Pengaturan.

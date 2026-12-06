@@ -3,12 +3,11 @@ import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 import { C, MAX_WIDTH, RADIUS, SPACE } from '@/constants/palette';
 
-// Bayangan netral tipis (bukan hijau) agar video tetap jernih
+// Bayangan netral tipis (bukan hijau) agar foto tetap jernih
 const BAYANGAN_ATAS = 0.14;
 
-/* Video yang sama dengan halaman Jadwal, dan foto cadangan selagi video dimuat */
-const VIDEO_HEADER = require('../../assets/images/masjiddheder.jpg');
-const FOTO_HEADER = require('../../assets/images/masjid_header.jpg');
+/* Foto header masjid */
+const FOTO_HEADER = require('../../assets/images/quran.jpg');
 
 type Props = { tanggal: string };
 
@@ -20,8 +19,6 @@ export default function HeaderMasjid({ tanggal }: Props) {
       style={styles.header}
       imageStyle={{ objectPosition: 'center 75%' } as object}
     >
-    
-
       {/* semburat hijau tipis */}
       <View style={styles.warnaHijau} pointerEvents="none" />
 
@@ -74,13 +71,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
-  },
-  video: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   warnaHijau: {
     position: 'absolute',

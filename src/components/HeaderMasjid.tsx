@@ -9,9 +9,53 @@ const BAYANGAN_ATAS = 0.14;
 /* Foto header masjid */
 const FOTO_HEADER = require('../../assets/images/quran.jpg');
 
-type Props = { tanggal: string };
+// kartu = true hanya dikirim oleh web layar lebar (desktop)
+type Props = { tanggal: string; kartu?: boolean; tinggi?: number };
 
-export default function HeaderMasjid({ tanggal }: Props) {
+/* Header khusus web desktop: foto penuh selebar layar, jernih dan elegan */
+function HeaderLebar({ tanggal, tinggi }: { tanggal: string; tinggi?: number }) {
+  return (
+    <ImageBackground
+      source={FOTO_HEADER}
+      resizeMode="cover"
+            style={[
+        styles.lebar,
+        tinggi
+          ? {
+              height: tinggi,
+              minHeight: tinggi,
+              paddingBottom: 0,
+              justifyContent: 'flex-start' as const,
+            }
+          : null,
+      ]}
+      imageStyle={{ objectPosition: 'center 70%' } as object}
+    >
+      <View style={styles.lebarGradasi} pointerEvents="none" />
+
+      <View style={styles.lebarTeks}>
+        <Text style={styles.lebarBismillah}>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</Text>
+
+        <View style={styles.ornamenBaris}>
+          <View style={styles.garisEmas} />
+          <Text style={styles.ornamen}>✦</Text>
+          <View style={styles.garisEmas} />
+        </View>
+
+        <Text style={styles.lebarLogo}>SHOLATY</Text>
+        <Text style={styles.lebarSapaan}>Assalamu&apos;alaikum, yuk jaga sholat</Text>
+
+        <View style={styles.pilTanggal}>
+          <Ionicons name="calendar-outline" size={14} color={C.goldSoft} />
+          <Text style={styles.pilTanggalTeks}>{tanggal}</Text>
+        </View>
+      </View>
+    </ImageBackground>
+  );
+}
+export default function HeaderMasjid({ tanggal, kartu, tinggi }: Props) {
+    if (kartu) return <HeaderLebar tanggal={tanggal} tinggi={tinggi} />;
+
   return (
     <ImageBackground
       source={FOTO_HEADER}
@@ -202,5 +246,68 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 0.5,
+  },
+
+  /* Header web desktop (hanya dipakai saat kartu = true) */
+  lebar: {
+    width: '100%',
+    minHeight: 400,
+    backgroundColor: C.deep,
+    paddingTop: 52,
+    paddingBottom: 124,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(201,162,74,0.6)',
+  },
+  lebarGradasi: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(4,26,18,0.12)',
+    // CSS khusus web: gradasi halus + pinggiran gelap tipis agar foto tetap terlihat
+    ...({
+      backgroundImage:
+        'linear-gradient(to bottom, rgba(4,26,18,0.5) 0%, rgba(4,26,18,0.05) 32%, rgba(4,26,18,0.12) 60%, rgba(4,26,18,0.85) 100%), radial-gradient(ellipse at center, rgba(4,26,18,0) 45%, rgba(4,26,18,0.5) 100%)',
+    } as object),
+  },
+  lebarTeks: {
+    alignItems: 'center',
+    paddingHorizontal: SPACE.xl,
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  lebarBismillah: {
+    fontSize: 28,
+    color: C.goldSoft,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
+  },
+  lebarLogo: {
+    fontSize: 46,
+    fontWeight: '300',
+    color: C.white,
+    letterSpacing: 18,
+    marginTop: SPACE.lg,
+    paddingLeft: 18,
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 16,
+  },
+  lebarSapaan: {
+    fontSize: 15,
+    color: C.goldSoft,
+    marginTop: SPACE.md,
+    fontWeight: '500',
+    letterSpacing: 1.5,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
   },
 });

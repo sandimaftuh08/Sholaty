@@ -7,6 +7,7 @@ import {
   Easing,
   ImageBackground,
   Linking,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -164,8 +165,12 @@ function formatTanggalHijriah(date: Date): string {
 
 export default function HomeScreen() {
   const { session } = useAuth();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const isWide = width >= 540;
+  // Khusus web layar lebar (menu samping). Android tidak terpengaruh.
+  const isDesktop = Platform.OS === 'web' && width >= 900;
+  // Desktop: header setinggi layar, kartu sholat duduk di atas foto
+  const tinggiHeader = Math.max(620, height);
 
   const [city, setCity] = useState('Pekalongan');
   const [searchCity, setSearchCity] = useState('');
@@ -366,7 +371,13 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* HEADER */}
-        <HeaderMasjid tanggal={tanggal} />
+        {isDesktop ? (
+          <View style={styles.headerDesktop}>
+            <HeaderMasjid tanggal={tanggal} kartu tinggi={tinggiHeader} />
+          </View>
+        ) : (
+          <HeaderMasjid tanggal={tanggal} />
+        )}
 
         <Animated.View
           onLayout={(e) => {
@@ -375,14 +386,22 @@ export default function HomeScreen() {
           style={[
             styles.body,
             isWide && styles.bodyWide,
+            isDesktop && styles.bodyDesktop,
             {
               opacity: fadeAnim,
               transform: [{ translateY: slideAnim }],
             },
           ]}
         >
+          <View
+            style={
+              isDesktop
+                ? [styles.barisAtas, { marginTop: -(tinggiHeader - 300) }]
+                : undefined
+            }
+          >
           {/* KARTU UTAMA (HERO PRAYER CARD) */}
-          <View style={styles.kartuUtamaLuar}>
+          <View style={[styles.kartuUtamaLuar, isDesktop && styles.heroDesktop]}>
             <View style={styles.kartuUtama}>
               <View style={styles.heroGlowTop} pointerEvents="none" />
               <View style={styles.heroGlowBottom} pointerEvents="none" />
@@ -479,7 +498,7 @@ export default function HomeScreen() {
 
           {/* PENCARIAN LOKASI (DI ATAS CHAT AI) */}
           <View
-            style={styles.kartuLokasi}
+            style={[styles.kartuLokasi, isDesktop && styles.lokasiDesktop]}
             onLayout={(e) => {
               lokasiY.current = e.nativeEvent.layout.y;
             }}
@@ -565,6 +584,8 @@ export default function HomeScreen() {
             )}
           </View>
 
+          </View>
+
           {/* LAYANAN IBADAH & TOMBOL MENCOLOK CHAT AI */}
           <View style={styles.menuSection}>
             <View style={styles.menuHeaderRow}>
@@ -615,7 +636,7 @@ export default function HomeScreen() {
               {menuLayanan.map((item) => (
                 <TouchableOpacity
                   key={item.route}
-                  style={styles.bentoCard}
+                  style={[styles.bentoCard, isDesktop && styles.bentoCardDesktop]}
                   onPress={() => {
                     if (item.route === '/jadwal') {
                       scrollKeLokasi();
@@ -793,7 +814,7 @@ export default function HomeScreen() {
             <View style={styles.garisJudul} />
           </View>
 
-          <View style={styles.jadwalListWrap}>
+          <View style={[styles.jadwalListWrap, isDesktop && styles.jadwalListDesktop]}>
             {daftarSholat.map((item) => {
               const aktif = berikutnya?.key === item.key;
               const itemMenit = keMenit(prayerTimes?.[item.key]);
@@ -804,6 +825,7 @@ export default function HomeScreen() {
                 <View
                   style={[
                     styles.kartuSholat,
+                    isDesktop && styles.kartuSholatDesktop,
                     aktif && styles.kartuSholatAktif,
                     sudahLewat && styles.kartuSholatLewat,
                   ]}
@@ -937,10 +959,52 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.md,
   },
 
+  /* Khusus web layar lebar (tidak dipakai di Android) */
+  headerDesktop: {
+    width: '100%',
+  },
+  bodyDesktop: {
+    maxWidth: 1180,
+    paddingHorizontal: SPACE.sm,
+  },
+  barisAtas: {
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'center',
+    marginTop: -58,
+  },
+  heroDesktop: {
+    width: 560,
+    maxWidth: '100%',
+    alignSelf: 'center',
+    marginTop: 0,
+    marginHorizontal: 0,
+  },
+  lokasiDesktop: {
+    width: 560,
+    maxWidth: '100%',
+    alignSelf: 'center',
+    flexGrow: 0,
+    flexShrink: 0,
+    marginTop: SPACE.md,
+    marginHorizontal: 0,
+  },
+  bentoCardDesktop: {
+    flexBasis: '22%',
+  },
+  jadwalListDesktop: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  kartuSholatDesktop: {
+    flexBasis: '48.5%',
+    flexGrow: 0,
+  },
+
   /* Kartu Utama (Hero) */
   kartuUtamaLuar: {
-    marginHorizontal: SPACE.lg,
-    marginTop: -58,
+    marginHorizontal: SPACE.xl,
+    marginTop: -44,
     padding: 1.5,
     borderRadius: RADIUS.xl + 2,
     backgroundColor: C.gold,
@@ -948,9 +1012,9 @@ const styles = StyleSheet.create({
   },
   kartuUtama: {
     backgroundColor: C.green,
-    paddingTop: SPACE.lg + 2,
-    paddingBottom: SPACE.lg,
-    paddingHorizontal: SPACE.lg + 4,
+    paddingTop: SPACE.md,
+    paddingBottom: SPACE.md,
+    paddingHorizontal: SPACE.md + 2,
     borderRadius: RADIUS.xl,
     alignItems: 'center',
     overflow: 'hidden',
@@ -1035,9 +1099,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: SPACE.sm + 2,
+    marginTop: SPACE.xs + 1,
     paddingHorizontal: SPACE.md,
-    paddingVertical: 3,
+    paddingVertical: 2,
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(7, 41, 30, 0.4)',
     borderWidth: 1,
@@ -1051,30 +1115,30 @@ const styles = StyleSheet.create({
   },
   heroTitleWrap: {
     alignItems: 'center',
-    marginTop: SPACE.md,
+    marginTop: SPACE.xs,
   },
   namaSholat: {
-    fontSize: 30,
+    fontSize: 20,
     color: C.white,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   namaArab: {
-    fontSize: 20,
+    fontSize: 15,
     color: C.goldSoft,
-    marginTop: 2,
+    marginTop: 1,
     opacity: 0.94,
   },
   waktuBesar: {
-    fontSize: 54,
+    fontSize: 34,
     fontWeight: '800',
     color: C.white,
-    marginTop: SPACE.xs,
-    letterSpacing: 2.5,
+    marginTop: 2,
+    letterSpacing: 1.5,
     fontVariant: ['tabular-nums'],
   },
   waktuBesarWide: {
-    fontSize: 62,
+    fontSize: 56,
   },
   pil: {
     flexDirection: 'row',
@@ -1083,10 +1147,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(7, 41, 30, 0.48)',
     borderColor: 'rgba(245, 231, 196, 0.35)',
     borderWidth: 1,
-    paddingHorizontal: SPACE.lg,
-    paddingVertical: SPACE.xs + 3,
+    paddingHorizontal: SPACE.md + 2,
+    paddingVertical: 3,
     borderRadius: RADIUS.pill,
-    marginTop: SPACE.sm,
+    marginTop: SPACE.xs + 1,
   },
   pilDot: {
     width: 7,
@@ -1096,13 +1160,13 @@ const styles = StyleSheet.create({
   },
   pilTeks: {
     color: C.goldSoft,
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   progressSection: {
     width: '100%',
-    marginTop: SPACE.lg,
+    marginTop: SPACE.sm + 2,
   },
   progressTrack: {
     width: '100%',
@@ -1121,8 +1185,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: SPACE.md,
-    paddingTop: SPACE.md,
+    marginTop: SPACE.sm,
+    paddingTop: SPACE.sm,
     borderTopWidth: 1,
     borderTopColor: 'rgba(245, 231, 196, 0.16)',
   },
@@ -1489,8 +1553,8 @@ const styles = StyleSheet.create({
   kartuLokasi: {
     backgroundColor: C.card,
     marginHorizontal: SPACE.lg,
-    marginTop: SPACE.lg,
-    padding: SPACE.lg,
+    marginTop: SPACE.md,
+    padding: SPACE.md + 2,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: C.border,
@@ -1499,13 +1563,13 @@ const styles = StyleSheet.create({
   lokasiHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACE.md,
-    marginBottom: SPACE.md + 2,
+    gap: SPACE.sm + 2,
+    marginBottom: SPACE.md,
   },
   lokasiIkonWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: RADIUS.sm + 1,
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     backgroundColor: C.greenSoft,
     borderWidth: 1,
     borderColor: 'rgba(16, 90, 67, 0.14)',
@@ -1533,8 +1597,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     borderColor: C.border,
     borderRadius: RADIUS.md,
-    paddingHorizontal: SPACE.md + 2,
-    minHeight: 48,
+    paddingHorizontal: SPACE.md,
+    minHeight: 42,
   },
   inputWrapFocused: {
     borderColor: C.borderStrong,
@@ -1543,21 +1607,21 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: C.text,
-    fontSize: 14.5,
-    paddingVertical: SPACE.sm + 2,
+    fontSize: 13.5,
+    paddingVertical: SPACE.sm,
   },
   lokasiActionsRow: {
     flexDirection: 'row',
     gap: SPACE.sm + 2,
-    marginTop: SPACE.md,
+    marginTop: SPACE.sm + 2,
   },
   tombolCari: {
     flex: 1.35,
     flexDirection: 'row',
     gap: SPACE.sm,
     backgroundColor: C.green,
-    minHeight: 46,
-    paddingVertical: SPACE.sm + 2,
+    minHeight: 40,
+    paddingVertical: SPACE.sm,
     paddingHorizontal: SPACE.md,
     borderRadius: RADIUS.md,
     alignItems: 'center',
@@ -1565,7 +1629,7 @@ const styles = StyleSheet.create({
   },
   teksTombol: {
     color: C.white,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -1574,8 +1638,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
     backgroundColor: C.greenSoft,
-    minHeight: 46,
-    paddingVertical: SPACE.sm + 2,
+    minHeight: 40,
+    paddingVertical: SPACE.sm,
     paddingHorizontal: SPACE.md,
     borderRadius: RADIUS.md,
     alignItems: 'center',
@@ -1585,7 +1649,7 @@ const styles = StyleSheet.create({
   },
   teksTombolGPS: {
     color: C.green,
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontWeight: '700',
   },
   tombolDisabled: {

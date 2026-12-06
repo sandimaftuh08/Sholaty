@@ -5,7 +5,7 @@ import { Tabs } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import type { ColorValue } from 'react-native';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
 import { initDatabase } from '../../database/initDatabase';
 import CustomTabBar from '../components/CustomTabBar';
 
@@ -30,6 +30,10 @@ const ikon = (aktif: NamaIcon, mati: NamaIcon) =>
 
 function IsiAplikasi() {
   const { loading } = useAuth();
+  const { width } = useWindowDimensions();
+
+  // Web + layar lebar => menu di sisi kiri. Android selalu false.
+  const menuSamping = Platform.OS === 'web' && width >= 900;
 
   if (loading) {
     return (
@@ -55,6 +59,7 @@ function IsiAplikasi() {
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: C.cream },
+          ...(menuSamping ? { tabBarPosition: 'left' as const } : {}),
         }}
       >
         <Tabs.Screen

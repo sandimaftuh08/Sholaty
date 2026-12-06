@@ -4,13 +4,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    ImageBackground,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-    type ScrollViewInstance,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,27 +22,27 @@ import NextPrayerCard from '@/components/NextPrayerCard';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE } from '@/constants/palette';
 import { ambilMasjid, perkayaMasjid, type Masjid } from '@/services/masjid';
 import {
-    buildSunnah,
-    FALLBACK,
-    fardhuBerikut,
-    fetchTimes,
-    HARI,
-    JAKARTA,
-    susunJadwal,
-    type Slot,
-    type Times,
+  buildSunnah,
+  FALLBACK,
+  fardhuBerikut,
+  fetchTimes,
+  HARI,
+  JAKARTA,
+  susunJadwal,
+  type Slot,
+  type Times,
 } from '@/services/prayerTimes';
 import {
-    addSlot,
-    deleteSlot,
-    getDone,
-    getSlots,
-    initSunnahTables,
-    setDone as simpanDone,
+  addSlot,
+  deleteSlot,
+  getDone,
+  getSlots,
+  initSunnahTables,
+  setDone as simpanDone,
 } from '@/services/sunnahDb';
 
 /* Video header (bergerak) dan foto cadangan (tampil selagi video dimuat) */
-const VIDEO_HEADER = require('../../assets/videos/masjid2.mp4');
+const VIDEO_HEADER = require('../../assets/images/mushola.jpg');
 const FOTO_HEADER = require('../../assets/images/masjid_header.jpg');
 
 type Tab = 'jadwal' | 'luang' | 'masjid';
@@ -259,8 +259,8 @@ export default function JadwalScreen() {
                   <View style={[s.tabIkonBulat, aktif && s.tabIkonBulatAktif]}>
                     <Ionicons
                       name={aktif ? t.iconAktif : t.icon}
-                      size={20}
-                      color={aktif ? C.goldSoft : C.muted}
+                      size={18}
+                      color={aktif ? C.white : C.muted}
                     />
                   </View>
                   <Text style={[s.tabTeks, aktif && s.tabTeksAktif]}>{t.label}</Text>
@@ -315,12 +315,12 @@ const s = StyleSheet.create({
 
   header: {
     backgroundColor: C.deep,
-    paddingTop: SPACE.xl,
-    paddingBottom: 92,
+    paddingTop: SPACE.lg + 2,
+    paddingBottom: 76,
     paddingHorizontal: SPACE.xl,
     alignItems: 'center',
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
     overflow: 'hidden',
   },
   video: {
@@ -385,37 +385,35 @@ const s = StyleSheet.create({
   tabWrap: {
     flexDirection: 'row',
     marginHorizontal: SPACE.lg + SPACE.xs,
-    marginTop: SPACE.xl - 4,
+    marginTop: SPACE.lg,
     padding: 5,
     borderRadius: RADIUS.lg,
-    backgroundColor: C.creamDeep,
+    backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.border,
+    ...SHADOW.card,
   },
   tabItem: {
     flex: 1,
-    minHeight: 58,
+    minHeight: 54,
     paddingVertical: SPACE.sm,
-    borderRadius: RADIUS.lg - 4,
+    borderRadius: RADIUS.lg - 5,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
   tabAktif: {
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.borderStrong,
-    ...SHADOW.card,
+    backgroundColor: C.green,
   },
   tabIkonBulat: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
-  tabIkonBulatAktif: { backgroundColor: C.green },
+  tabIkonBulatAktif: { backgroundColor: 'rgba(255,255,255,0.16)' },
   tabTeks: { fontSize: 12, fontWeight: '600', color: C.muted },
-  tabTeksAktif: { color: C.green, fontWeight: '800' },
+  tabTeksAktif: { color: C.white, fontWeight: '800' },
 });

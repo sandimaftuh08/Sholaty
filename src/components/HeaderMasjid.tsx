@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 import { C, MAX_WIDTH, RADIUS, SPACE } from '@/constants/palette';
@@ -8,29 +7,12 @@ import { C, MAX_WIDTH, RADIUS, SPACE } from '@/constants/palette';
 const BAYANGAN_ATAS = 0.14;
 
 /* Video yang sama dengan halaman Jadwal, dan foto cadangan selagi video dimuat */
-const VIDEO_HEADER = require('../../assets/videos/masjid3.mp4');
+const VIDEO_HEADER = require('../../assets/images/masjiddheder.jpg');
 const FOTO_HEADER = require('../../assets/images/masjid_header.jpg');
 
 type Props = { tanggal: string };
 
 export default function HeaderMasjid({ tanggal }: Props) {
-  /* video berulang terus, tanpa suara */
-  const player = useVideoPlayer(VIDEO_HEADER, (p) => {
-    p.loop = true;
-    p.muted = true;
-    p.playbackRate = 3;
-    p.timeUpdateEventInterval = 0.1; // cek posisi video tiap 0,1 detik
-
-    // lompat ke awal sebelum video benar-benar habis, jadi tanpa jeda
-    p.addListener('timeUpdate', ({ currentTime }) => {
-      if (p.duration > 0 && currentTime >= p.duration - 0.4) {
-        p.currentTime = 0;
-      }
-    });
-
-    p.play();
-  });
-
   return (
     <ImageBackground
       source={FOTO_HEADER}
@@ -38,14 +20,7 @@ export default function HeaderMasjid({ tanggal }: Props) {
       style={styles.header}
       imageStyle={{ objectPosition: 'center 75%' } as object}
     >
-      {/* 0. video asli, tanpa filter warna */}
-      <VideoView
-        player={player}
-        style={styles.video}
-        contentFit="cover"
-        nativeControls={false}
-        pointerEvents="none"
-      />
+    
 
       {/* semburat hijau tipis */}
       <View style={styles.warnaHijau} pointerEvents="none" />

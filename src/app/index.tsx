@@ -592,7 +592,7 @@ export default function HomeScreen() {
                         <Animated.View
                           style={[styles.aiLiveDot, { opacity: pulseAnim }]}
                         />
-                        <Text style={styles.aiPillText}>SHOLATY AI</Text>
+                        <Text style={styles.aiPillText}>SHOLATYAI</Text>
                       </View>
                       <Text style={styles.aiTagFree}>24/7 AKTIF</Text>
                     </View>

@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ImageBackground,
   Pressable,
@@ -10,17 +9,14 @@ import {
   StyleSheet,
   Text,
   View,
-  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FooterSholaty from '@/components/FooterSholaty';
 import JadwalTab from '@/components/JadwalTab';
 import LuangTab from '@/components/LuangTab';
-import MasjidTab from '@/components/MasjidTab';
 import NextPrayerCard from '@/components/NextPrayerCard';
 import { C, MAX_WIDTH, RADIUS, SHADOW, SPACE } from '@/constants/palette';
-import { ambilMasjid, perkayaMasjid, type Masjid } from '@/services/masjid';
 import {
   buildSunnah,
   FALLBACK,
@@ -40,50 +36,33 @@ import {
   initSunnahTables,
   setDone as simpanDone,
 } from '@/services/sunnahDb';
+import KalenderTab from '../components/KalenderTab';
 
-/* Video header (bergerak) dan foto cadangan (tampil selagi video dimuat) */
-const VIDEO_HEADER = require('../../assets/images/mushola.jpg');
-const FOTO_HEADER = require('../../assets/images/masjid_header.jpg');
+/* Foto header */
+const FOTO_HEADER = require('../../assets/images/mushola.jpg');
 
-type Tab = 'jadwal' | 'luang' | 'masjid';
+type Tab = 'jadwal' | 'luang' | 'kalender';
 type NamaIkon = React.ComponentProps<typeof Ionicons>['name'];
 
 const TABS: { k: Tab; label: string; icon: NamaIkon; iconAktif: NamaIkon }[] = [
-  { k: 'jadwal', label: 'Jadwal', icon: 'calendar-outline', iconAktif: 'calendar' },
+  { k: 'jadwal', label: 'Jadwal', icon: 'time-outline', iconAktif: 'time' },
   { k: 'luang', label: 'Waktu Luang', icon: 'hourglass-outline', iconAktif: 'hourglass' },
-  { k: 'masjid', label: 'Masjid', icon: 'location-outline', iconAktif: 'location' },
+  { k: 'kalender', label: 'Kalender', icon: 'calendar-outline', iconAktif: 'calendar' },
 ];
 
 export default function JadwalScreen() {
   const db = useSQLiteContext();
-  const scrollRef = useRef<ScrollViewInstance | null>(null);
-  const [bodyY, setBodyY] = useState(0);
 
   const [tab, setTab] = useState<Tab>('jadwal');
   const [now, setNow] = useState(new Date());
 
-  /* video header: berulang terus, tanpa suara */
-  const player = useVideoPlayer(VIDEO_HEADER, (p) => {
-    p.loop = true;
-    p.muted = true;
-    p.play();
-  });
-
   // jadwal sholat
   const [times, setTimes] = useState<Times>(FALLBACK);
   const [perkiraan, setPerkiraan] = useState(true);
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
 
   // data lokal
   const [slots, setSlots] = useState<Slot[]>([]);
   const [done, setDone] = useState<Record<string, boolean>>({});
-
-  // masjid
-  const [radius, setRadius] = useState(5000);
-  const [masjid, setMasjid] = useState<Masjid[]>([]);
-  const [loadingMasjid, setLoadingMasjid] = useState(false);
-  const [errMasjid, setErrMasjid] = useState<string | null>(null);
-  const reqId = useRef(0);
 
   /* jam berjalan */
   useEffect(() => {
@@ -121,14 +100,9 @@ export default function JadwalScreen() {
   /* lokasi */
   const ambilLokasi = useCallback(async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      setErrMasjid('Izin lokasi ditolak. Aktifkan izin lokasi untuk Expo Go di pengaturan HP.');
-      return null;
-    }
+    if (status !== 'granted') return null;
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    const c = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-    setCoords(c);
-    return c;
+    return { lat: pos.coords.latitude, lon: pos.coords.longitude };
   }, []);
 
   /* waktu sholat (saat dibuka) */
@@ -142,47 +116,6 @@ export default function JadwalScreen() {
       }
     })();
   }, [ambilLokasi]);
-
-  /* masjid: daftar cepat dulu, lalu foto + waktu tempuh menyusul */
-  const cariMasjid = useCallback(
-    async (r: number) => {
-      const id = ++reqId.current;
-      setLoadingMasjid(true);
-      setErrMasjid(null);
-      setMasjid([]);
-      try {
-        const c = coords ?? (await ambilLokasi());
-        if (!c) return;
-
-        const dasar = await ambilMasjid(c.lat, c.lon, r);
-        if (id !== reqId.current) return;
-
-        setMasjid(dasar);
-        setLoadingMasjid(false);
-        if (dasar.length === 0) {
-          setErrMasjid('Belum ada masjid terdata di radius ini. Coba perluas.');
-          return;
-        }
-
-        const lengkap = await perkayaMasjid(c.lat, c.lon, dasar).catch(() => dasar);
-        if (id === reqId.current) setMasjid(lengkap);
-      } catch (e: any) {
-        if (id === reqId.current) {
-          setErrMasjid('Gagal memuat masjid: ' + (e?.message ?? 'periksa koneksi internet'));
-        }
-      } finally {
-        if (id === reqId.current) setLoadingMasjid(false);
-      }
-    },
-    [coords, ambilLokasi],
-  );
-
-  const pilihTab = (nextTab: Tab) => {
-    setTab(nextTab);
-    if (nextTab === 'masjid' && masjid.length === 0 && !loadingMasjid) {
-      void cariMasjid(radius);
-    }
-  };
 
   /* aksi */
   async function tambahSlot(a: number, b: number) {
@@ -213,25 +146,18 @@ export default function JadwalScreen() {
 
   return (
     <SafeAreaView style={s.root} edges={['top']}>
-      <ScrollView ref={scrollRef} style={s.scroll} showsVerticalScrollIndicator={false}>
-        {/* HEADER VIDEO */}
+      <ScrollView style={s.scroll} showsVerticalScrollIndicator={false}>
+        {/* HEADER FOTO */}
         <ImageBackground source={FOTO_HEADER} resizeMode="cover" style={s.header}>
-          <VideoView
-            player={player}
-            style={s.video}
-            contentFit="cover"
-            nativeControls={false}
-            pointerEvents="none"
-          />
           <View style={s.overlay} pointerEvents="none" />
 
-          <Text style={s.arab}>الصلاة والمساجد</Text>
+          <Text style={s.arab}>الصلاة والتقويم</Text>
           <View style={s.ornamen}>
             <View style={s.garis} />
             <Text style={s.bintang}>✦</Text>
             <View style={s.garis} />
           </View>
-          <Text style={s.title}>Sunnah & Masjid</Text>
+          <Text style={s.title}>Sunnah & Kalender</Text>
 
           <View style={s.tanggalChip}>
             <Ionicons name="calendar-outline" size={14} color="#FFFFFF" />
@@ -239,7 +165,7 @@ export default function JadwalScreen() {
           </View>
         </ImageBackground>
 
-        <View style={s.body} onLayout={(e) => setBodyY(e.nativeEvent.layout.y)}>
+        <View style={s.body}>
           <NextPrayerCard
             nama={berikut.nama}
             waktu={berikut.t}
@@ -254,8 +180,9 @@ export default function JadwalScreen() {
               return (
                 <Pressable
                   key={t.k}
-                  onPress={() => pilihTab(t.k)}
-                  style={[s.tabItem, aktif && s.tabAktif]}>
+                  onPress={() => setTab(t.k)}
+                  style={[s.tabItem, aktif && s.tabAktif]}
+                >
                   <View style={[s.tabIkonBulat, aktif && s.tabIkonBulatAktif]}>
                     <Ionicons
                       name={aktif ? t.iconAktif : t.icon}
@@ -283,24 +210,7 @@ export default function JadwalScreen() {
             <LuangTab slots={slots} jadwal={jadwal} onAdd={tambahSlot} onDelete={hapusSlot} />
           )}
 
-          {tab === 'masjid' && (
-            <MasjidTab
-              masjid={masjid}
-              loading={loadingMasjid}
-              error={errMasjid}
-              radius={radius}
-              coords={coords}
-              onRadius={(r) => {
-                setRadius(r);
-                cariMasjid(r);
-              }}
-              onReload={() => cariMasjid(radius)}
-              onFokusPeta={(y) =>
-                scrollRef.current?.scrollTo({ y: Math.max(0, bodyY + y - 12), animated: true })
-              }
-            />
-          )}
-
+          {tab === 'kalender' && <KalenderTab />}
         </View>
 
         <FooterSholaty />
@@ -322,13 +232,6 @@ const s = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
     overflow: 'hidden',
-  },
-  video: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   overlay: {
     position: 'absolute',

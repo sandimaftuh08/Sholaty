@@ -3,11 +3,8 @@ import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 
 import { C, MAX_WIDTH, RADIUS, SPACE } from '@/constants/palette';
 
-// Bayangan netral tipis (bukan hijau) agar foto tetap jernih
-const BAYANGAN_ATAS = 0.14;
-
 /* Foto header masjid */
-const FOTO_HEADER = require('../../assets/images/quran.jpg');
+const FOTO_HEADER = require('../../assets/images/msjid.jpg');
 
 // kartu = true hanya dikirim oleh web layar lebar (desktop)
 type Props = { tanggal: string; kartu?: boolean; tinggi?: number };
@@ -17,8 +14,8 @@ function HeaderLebar({ tanggal, tinggi }: { tanggal: string; tinggi?: number }) 
   return (
     <ImageBackground
       source={FOTO_HEADER}
-      resizeMode="cover"
-            style={[
+    resizeMode="contain"
+      style={[
         styles.lebar,
         tinggi
           ? {
@@ -53,30 +50,20 @@ function HeaderLebar({ tanggal, tinggi }: { tanggal: string; tinggi?: number }) 
     </ImageBackground>
   );
 }
+
 export default function HeaderMasjid({ tanggal, kartu, tinggi }: Props) {
-    if (kartu) return <HeaderLebar tanggal={tanggal} tinggi={tinggi} />;
+  if (kartu) return <HeaderLebar tanggal={tanggal} tinggi={tinggi} />;
 
   return (
     <ImageBackground
       source={FOTO_HEADER}
       resizeMode="cover"
+      resizeMethod="scale"
       style={styles.header}
-      imageStyle={{ objectPosition: 'center 75%' } as object}
+      imageStyle={{ objectPosition: 'center 45%' } as object}
     >
-      {/* semburat hijau tipis */}
-      <View style={styles.warnaHijau} pointerEvents="none" />
-
-      {/* 1. bayangan tipis merata (netral) */}
-      <View style={styles.bayanganAtas} pointerEvents="none" />
-
-      {/* 2. gradasi gelap lembut di bagian bawah (tempat tulisan) */}
-      <View style={styles.gradasi} pointerEvents="none">
-        <View style={[styles.pita, { opacity: 0.12 }]} />
-        <View style={[styles.pita, { opacity: 0.22 }]} />
-        <View style={[styles.pita, { opacity: 0.34 }]} />
-        <View style={[styles.pita, { opacity: 0.48 }]} />
-        <View style={[styles.pita, { opacity: 0.64 }]} />
-      </View>
+      {/* 1 lapis gradasi bening seperti desktop agar foto HD tetap tajam */}
+      <View style={styles.hpGradasi} pointerEvents="none" />
 
       {/* bingkai emas ganda, tipis dan elegan */}
       <View style={styles.bingkaiWrap} pointerEvents="none">
@@ -116,33 +103,17 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
   },
-  warnaHijau: {
+  hpGradasi: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: C.deep,
-    opacity: 0.24,
-  },
-  bayanganAtas: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: `rgba(0,0,0,${BAYANGAN_ATAS})`,
-  },
-  gradasi: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '76%',
-  },
-  pita: {
-    flex: 1,
-    backgroundColor: '#041A12',
+    backgroundColor: 'rgba(4,26,18,0.22)',
+    ...({
+      backgroundImage:
+        'linear-gradient(to bottom, rgba(4,26,18,0.38) 0%, rgba(4,26,18,0.06) 42%, rgba(4,26,18,0.68) 100%)',
+    } as object),
   },
   bingkaiWrap: {
     position: 'absolute',
@@ -267,7 +238,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: 'rgba(4,26,18,0.12)',
-    // CSS khusus web: gradasi halus + pinggiran gelap tipis agar foto tetap terlihat
     ...({
       backgroundImage:
         'linear-gradient(to bottom, rgba(4,26,18,0.5) 0%, rgba(4,26,18,0.05) 32%, rgba(4,26,18,0.12) 60%, rgba(4,26,18,0.85) 100%), radial-gradient(ellipse at center, rgba(4,26,18,0) 45%, rgba(4,26,18,0.5) 100%)',
